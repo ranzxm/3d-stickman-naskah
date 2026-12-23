@@ -81,7 +81,7 @@ function copySkillsTo(targetSkillsDir: string, dryRun: boolean) {
     if (!dryRun) {
       mkdirSync(targetSkillsDir, { recursive: true });
       cpSync(src, dst, { recursive: true, force: true });
-      // Patch relative import inside generate_vo_gemini.ts so it resolves cleanly from external skill dirs!
+      // Patch relative imports inside scripts so they resolve cleanly from external skill dirs!
       const cliPath = join(dst, "scripts", "generate_vo_gemini.ts");
       if (existsSync(cliPath)) {
         const ttsAbs = toPosix(join(STUDIO_ROOT, "server", "gemini_tts.ts"));
@@ -90,6 +90,15 @@ function copySkillsTo(targetSkillsDir: string, dryRun: boolean) {
           `from "${ttsAbs}"`
         );
         writeFileSync(cliPath, raw, "utf-8");
+      }
+      const analyzerCliPath = join(dst, "scripts", "analyze_script.ts");
+      if (existsSync(analyzerCliPath)) {
+        const analyzerAbs = toPosix(join(STUDIO_ROOT, "server", "analyzer.ts"));
+        const raw = readFileSync(analyzerCliPath, "utf-8").replace(
+          /from\s+"[^"]*analyzer\.ts"/,
+          `from "${analyzerAbs}"`
+        );
+        writeFileSync(analyzerCliPath, raw, "utf-8");
       }
     }
   }

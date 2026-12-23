@@ -1,39 +1,37 @@
 ---
 name: bedah-naskah
 description: >-
-  Audit, poles, konversi, atau tandai beat pada naskah draft maupun transkrip VO yang sudah
-  dimiliki pengguna agar langsung kompatibel dengan alur produksi skill 3d-stickman. Gunakan
-  skill ini saat pengguna melampirkan naskah atau transkrip VO yang sudah jadi dan meminta
-  review, perbaikan pacing, adaptasi format 9:16 <-> 16:9, pemangkasan agar di bawah 10 menit,
-  atau pemetaan beat/visual/ekspresi ke SCRIPT.md.
+  Audit, poles, tingkatkan intensitas visual/karakter, atau tandai beat pada naskah draft maupun
+  transkrip VO yang sudah dimiliki pengguna agar langsung kompatibel dengan alur produksi skill
+  3d-stickman v2.0. Gunakan skill ini saat pengguna melampirkan naskah atau transkrip VO yang
+  sudah jadi dan meminta review, upgrade agar lebih "wah/heboh", perbaikan karakter monoton,
+  adaptasi 9:16 <-> 16:9, atau pemetaan shot-by-shot ke SCRIPT.md.
 ---
 
-# Bedah & Tandai Naskah — 3D Stickman
+# Bedah & Upgrade Naskah — 3D Stickman v2.0
 
-Skill ini membawa naskah atau transkrip VO yang sudah ada milik pengguna ke standar produksi
-**`3d-stickman`** dengan tetap menghormati apakah audio VO sudah direkam atau masih berupa draft.
+Skill ini mengaudit dan meng-upgrade naskah draft atau transkrip VO existing agar memenuhi
+standar **Cinematic Spectacle & Character Diversity** milik `3d-stickman`.
 
 Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**.
 
 ## Langkah 1: Identifikasi mode (VO Terkunci vs Draft Boleh Diedit)
 
-Periksa konteks pengguna (jika tidak jelas dari pesan, tanyakan singkat):
-
-- **Mode A — VO Sudah Direkam (Teks Terkunci):**
-  - **JANGAN mengubah satu kata pun** dari teks VO pengguna agar tetap cocok 1:1 dengan rekaman
-    audio (`voice/voice.wav`) dan `words.json`.
-  - Tugas utama: petakan teks ke 8 beat (atau multi-babak), tambahkan penanda kata pemicu
-    (`**kata**`), verifikasi fakta & catat sumber di Tabel Fakta, rancang Blueprint set/tokoh/
-    audio ramah mesin `3d-stickman`, dan siapkan string `"<nama sulit>"` untuk `scripts/stt.py`.
-  - Jika estimasi/durasi VO > 10 menit (18.000 frame @ 30 fps), beri tahu pengguna secara jelas
-    bahwa batas mesin `3d-stickman` adalah 10 menit dan usulkan titik potong alami untuk memecah
-    menjadi beberapa episode.
+- **Mode A — VO Sudah Direkam / Teks Terkunci:**
+  - **JANGAN mengubah satu kata pun** dari teks VO pengguna agar tetap cocok 1:1 dengan audio
+    `voice/voice.wav` dan `words.json`.
+  - Fokus penuh meng-upgrade **lapisan visualnya**: pecah ke **Shot-by-Shot** (1 shot tiap
+    3–4,5 dtk), ubah ruangan indoor sepi menjadi panggung outdoor/3-lapis dinamis, rancang
+    desain **karakter anti-monoton** (rambut, pakaian, kacamata, properti tangan berbeda +
+    kerumunan beragam), tambahkan kombo efek `fx*` kustom & `KICKS`, verifikasi tabel fakta,
+    dan tulis `## 5. Kontrak Produksi untuk 3d-stickman`.
+  - Jika durasi VO > 10 menit (18.000 frame @ 30 fps), usulkan pemecahan episode.
 
 - **Mode B — Draft Naskah (Boleh Dipoles / Ditulis Ulang):**
-  - Evaluasi teks pengguna secara objektif, perbaiki struktur 8-beat, ketajaman hook, show-don't-tell,
-    fakta bersumber, analogi visual Beat 6, dan kesesuaian format (`9:16` default atau `16:9`).
+  - Upgrade keduanya: ketajaman teks VO 8-beat + seluruh lapisan visual, kamera, karakter,
+    efek, dan audio ke standar v2.0.
 
-## Langkah 2: Audit 10 Poin terhadap Standar `3d-stickman`
+## Langkah 2: Audit 12 Poin (Cerita + Spectacle + Karakter)
 
 Baca referensi di skill saudara:
 - `../generate-naskah/references/formula-cerita.md`
@@ -45,34 +43,30 @@ Jika berkas sudah berbentuk `SCRIPT.md`, jalankan dulu validator:
 bun "<folder-plugin>/skills/generate-naskah/scripts/analyze_script.ts" "<path-berkas>"
 ```
 
-Lalu audit 10 aspek berikut:
-1. **Durasi & Kecepatan VO:** Cek jumlah kata pada 2,5–3,7 kata/detik (ideal 3,0) + jeda.
-   Pastikan ≤ 10 menit (18.000 frame). Jika > 2,5 menit, pastikan terpecah ke 3–6 babak.
-2. **Hook & `FLASH_AT`:** Apakah 1–2 kalimat pertama langsung menyodorkan kontras/fakta absurd
-   dan punya titik `FLASH_AT` (kilat putih 4 frame)?
-3. **Tangga Eskalasi (Beat 3):** Apakah ada 3–4 peningkatan ketegangan yang makin besar/nekat?
-4. **Momen Gagal (Beat 4):** Apakah klimaks punya ritme (ideal 2 gelombang + titik `KICKS`)?
-5. **Lelucon Nyata & `HENING` (Beat 5):** Verifikasi lewat pencarian web bahwa lelucon/ironi
-   adalah fakta nyata bersumber (ganti bila fiktif!) dan pasang jeda **`HENING 1–1,5 detik`**.
-6. **Analogi Visual (Beat 6):** Apakah penjelasan sebab-akibat diterjemahkan ke analogi benda
-   sehari-hari konkret, bukan ceramah teori atau grafik tulisan?
-7. **Show, Don't Tell:** Buang kalimat VO yang hanya menceritakan ulang aksi yang sudah jelas
-   terlihat di visual.
-8. **Bebas Teks/Caption Layar:** Hapus arahan "tampilkan teks/caption/label/infografik" kecuali
-   diminta eksplisit oleh pengguna; ganti menjadi aksi properti 3D.
-9. **Kesesuaian Format (`9:16` vs `16:9`):** Pastikan komposisi visual tidak meletakkan dua
-   subjek penting jauh di kiri-kanan bila format `9:16` (gunakan susunan bertumpuk vertikal).
-10. **Efisiensi Mesin `3d-stickman`:** Pastikan set dibatasi 1–3 lokasi reusable, tokoh memakai
-    `Build`/`Outfit`/`Expr`/`arms` native `toon.ts`, dan audio memakai katalog `instruments.py`
-    & `sfx_gen.py`.
+Audit 12 aspek berikut:
+1. **Durasi & Kecepatan VO:** 2,5–3,7 kata/dtk, ≤ 10 menit (multi-babak jika > 2,5 mnt).
+2. **Hook & `FLASH_AT`:** 1–2 kalimat tajam + reveal visual megah + `FLASH_AT`.
+3. **Tangga Eskalasi + *Visual Gag* (Beat 3):** 3–4 peningkatan + aksi fisik/slapstick nyata.
+4. **Momen Gagal 2 Gelombang + Multi-Hit `KICKS` (Beat 4):** harapan palsu (`relief`) → puncak
+   klimaks berkombo 3+ efek `fx*` & `KICKS`.
+5. **Lelucon Nyata & `HENING 1.2s` (Beat 5):** terverifikasi sumber nyata + musik mati total.
+6. **Analogi Kinetik (Beat 6):** benda sehari-hari yang benar-benar bergerak/terbalik/memantul.
+7. **Show, Don't Tell & Bebas Teks Layar:** tanpa caption/infografik tulisan kecuali diminta.
+8. **Kepadatan Shot & Kamera Sinematik:** minimal `ceil(durasi / 5)` shot (90 dtk ≥ 18 shot),
+   ada *Worm's-Eye*, *Aerial Crane*, *Tracking Dolly*, *FOREGROUND*, dan *Grand Crane Pull-Out*.
+9. **Anti-Indoor Statis:** ada adegan outdoor luas (langit + awan + horizon/air/kota) dan
+   kerumunan ramai bila cocok cerita.
+10. **Desain Karakter Anti-Monoton:** setiap tokoh utama beda rambut/topi (`[ext: hatOn]`),
+    warna & potongan baju (`[ext: outfit]`), aksesoris wajah/tangan (`[ext: face]`/`[ext: prop]`),
+    dan kerumunan punya 6–10 variasi outfit + 3–4 gaya rambut/topi.
+11. **Kombo Efek 2D Kustom (`cast.ts`):** minimal 4–6 efek `fx*` unik dan relevan cerita.
+12. **Kontrak Produksi `3d-stickman`:** bagian `## 5` tertulis tegas agar agen render tidak
+    menyederhanakan visual saat menulis kode.
 
-## Langkah 3: Sajikan hasil bedah & berkas siap produksi
+## Langkah 3: Sajikan hasil upgrade & validasi
 
-1. Tampilkan **Ringkasan Temuan Audit** (maksimal 5–8 poin paling berdampak: masalah → solusi).
-2. Tulis atau perbarui **`SCRIPT.md`** (format baku lengkap dengan Tabel Fakta & Sumber,
-   Blueprint Mesin, dan Naskah Per Beat).
-3. Untuk Mode B (draft yang diedit), perbarui juga **`VO_SHEET.md`** siap rekam. Untuk Mode A
-   (VO terkunci), cukup sertakan perintah `scripts/stt.py` dengan daftar kata sulitnya.
-4. Jalankan ulang `analyze_script.ts` pada `SCRIPT.md` hasil akhir hingga status **PASS** (0 error),
-   lalu panggil `open_studio({ projectDir: "<folder-proyek>", tab: "editor" })` bila tersedia agar
-   dashboard QA dan editornya langsung tampil di side pane sebelum melaporkan ringkasan ke pengguna.
+1. Tampilkan **Ringkasan Temuan Audit** (masalah → perbaikan visual/karakter/pacing).
+2. Tulis atau perbarui **`SCRIPT.md`** (dan **`VO_SHEET.md`** untuk Mode B, memperhatikan ejaan
+   singkatan *Title Case* ramah Gemini TTS).
+3. Jalankan ulang `analyze_script.ts` hingga **PASS** dan **Skor Intensitas Visual ≥ 75/100**,
+   lalu panggil `open_studio({ projectDir: "<folder-proyek>", tab: "editor" })` bila tersedia.

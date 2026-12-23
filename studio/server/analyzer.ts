@@ -66,6 +66,20 @@ export interface BeatStat {
   voPreview: string;
 }
 
+export interface SpectacleMetrics {
+  score: number;
+  grade: "SINEMATIK" | "CUKUP" | "MINIM";
+  shotCount: number;
+  recommendedMinShots: number;
+  kicksCount: number;
+  uniqueFx: string[];
+  cinematicCues: string[];
+  characterVarietyCues: string[];
+  hasOutdoorScale: boolean;
+  hasCrowd: boolean;
+  hasProductionContract: boolean;
+}
+
 export interface AnalysisResult {
   title: string;
   mode: "SCRIPT" | "VO_SHEET";
@@ -94,6 +108,7 @@ export interface AnalysisResult {
     under10Min: boolean;
     factsVerified: boolean;
   };
+  spectacle: SpectacleMetrics;
   facts: {
     present: boolean;
     total: number;
@@ -306,6 +321,82 @@ function extractHardWords(voText: string): string[] {
   return candidates.slice(0, 20);
 }
 
+function evaluateSpectacle(content: string, durIdeal: number): SpectacleMetrics {
+  // Count individual shot bullets in Naskah/Storyboard (e.g. "- **Shot 1 ...**" or "### Shot 1"),
+  // fallback to unique Shot N mentions if not bulleted (capped at half credit so summary-only tables don't inflate score)
+  const detailedShots = new Set<number>();
+  for (const m of content.matchAll(/^(?:[-*]|\d+\.|#{2,4})\s*\*{0,2}Shot\s+(\d+)\b/gim)) {
+    detailedShots.add(parseInt(m[1], 10));
+  }
+  const allShotNums = new Set<number>();
+  for (const m of content.matchAll(/\bShot\s+(\d+)(?:\s*[–-]\s*(\d+))?/gi)) {
+    const a = parseInt(m[1], 10);
+    const b = m[2] ? parseInt(m[2], 10) : a;
+    if (Number.isFinite(a) && Number.isFinite(b) && b >= a && b - a <= 40) {
+      for (let n = a; n <= b; n++) allShotNums.add(n);
+    }
+  }
+  const hasShotByShot = detailedShots.size >= 8;
+  const shotCount = hasShotByShot ? detailedShots.size : Math.round(allShotNums.size * 0.5);
+  const recommendedMinShots = Math.max(12, Math.ceil(Math.max(60, durIdeal) / 5.5));
+
+  const kicksCount = (content.match(/\bKICKS\b/g) ?? []).length;
+
+  const fxSet = new Set<string>();
+  for (const m of content.matchAll(/\bfx[A-Z][A-Za-z0-9_]*\b/g)) {
+    fxSet.add(m[0]);
+  }
+  const uniqueFx = [...fxSet];
+
+  const cinematicChecks: Array<[string, RegExp]> = [
+    ["Aerial/Crane", /\b(aerial|crane|pull[\s-]?out|panorama)\b/i],
+    ["Worm's-Eye/Low-Angle", /\b(worm'?s[\s-]?eye|low[\s-]?angle)\b/i],
+    ["Tracking/Dolly", /\b(tracking|dolly)\b/i],
+    ["Foreground Parallax", /\b(FOREGROUND|foreground|latar\s+depan)\b/i],
+    ["Camera Roll", /\broll\b/i],
+    ["Flash-Forward", /\bflash[\s-]?forward\b/i],
+    ["InstancedMesh/Massal", /\b(InstancedMesh|serentak|massal|armada)\b/i],
+  ];
+  const cinematicCues = cinematicChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
+
+  const charChecks: Array<[string, RegExp]> = [
+    ["Rambut/Topi Kustom", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|fedora|mortarboard|peci|hatOn)\b/i],
+    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya)\b/i],
+    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|goatee|eyebrows_bushy|bandaid|kacamata)\b/i],
+    ["Properti Tangan Kustom", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|trophy|walkie_talkie|folder_red|remote)\b/i],
+    ["Variasi Scale/SKINS", /\b(scale|0\.\d{2}|1\.0[5-9]|1\.1\d|SKINS)\b/i],
+    ["Tag Ekstensi [ext:]", /\[ext:\s*(hatOn|outfit|face|prop)/i],
+  ];
+  const characterVarietyCues = charChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
+
+  const hasOutdoorScale = /\b(outdoor|aerial|crane|horizon|pelabuhan|lautan|skyline|lapangan\s+terbuka|halaman\s+terbuka)\b/i.test(content);
+  const hasCrowd = /\b(kerumunan\s+\d+|crowd|\d{2,}\+\s*(orang|penonton|pengunjung|pekerja|warga)|ribuan)\b/i.test(content);
+  const hasProductionContract = /^#{1,3}\s+.*kontrak\s+produksi/im.test(content);
+
+  let score = 0;
+  score += Math.round(Math.min(1, shotCount / recommendedMinShots) * 20);
+  score += Math.round(Math.min(1, kicksCount / 4) * 10);
+  score += Math.round(Math.min(1, uniqueFx.length / 6) * 15);
+  score += Math.round(Math.min(1, cinematicCues.length / 4) * 15);
+  score += Math.round(Math.min(1, characterVarietyCues.length / 4) * 20);
+  score += (hasOutdoorScale ? 6 : 0) + (hasCrowd ? 6 : 0) + (hasProductionContract ? 8 : 0);
+
+  const grade: SpectacleMetrics["grade"] = score >= 80 ? "SINEMATIK" : score >= 55 ? "CUKUP" : "MINIM";
+  return {
+    score,
+    grade,
+    shotCount,
+    recommendedMinShots,
+    kicksCount,
+    uniqueFx,
+    cinematicCues,
+    characterVarietyCues,
+    hasOutdoorScale,
+    hasCrowd,
+    hasProductionContract,
+  };
+}
+
 export function analyzeMarkdown(
   content: string,
   opts?: { format?: "9:16" | "16:9"; targetSec?: number }
@@ -395,6 +486,7 @@ export function analyzeMarkdown(
   const hasHening = /\bHENING\b/i.test(content);
   const hasGoldenLight = /\bgolden\b/i.test(content);
   let noScreenText = true;
+  const spectacle = evaluateSpectacle(content, durIdeal);
 
   if (!isVoSheet) {
     if (!facts.present) {
@@ -448,6 +540,29 @@ export function analyzeMarkdown(
     if (format === "9:16" && durIdeal > 180) {
       warnings.push(`Format \`9:16\` tetapi durasi ${durIdeal} dtk (> 3 menit). Pertimbangkan \`16:9\` bila untuk YouTube.`);
     }
+
+    // Spectacle & Character Diversity QA warnings
+    if (spectacle.shotCount < Math.floor(spectacle.recommendedMinShots * 0.75)) {
+      warnings.push(
+        `Kepadatan shot masih minim (${spectacle.shotCount} shot; disarankan ≥ ${spectacle.recommendedMinShots} shot bernomor agar animasi dinamis tiap 3–4,5 dtk).`
+      );
+    }
+    if (spectacle.kicksCount < 2) {
+      warnings.push(`Titik benturan \`KICKS\` terlalu sedikit (${spectacle.kicksCount}; disarankan ≥ 3 untuk momen klimaks/eskalasi yang terasa heboh).`);
+    }
+    if (spectacle.uniqueFx.length < 4) {
+      warnings.push(
+        `Variasi efek 2D \`fx*\` masih sedikit (${spectacle.uniqueFx.length}; disarankan ≥ 5 efek termasuk custom fx* seperti fxSpeedLines, fxSmoke, fxPaperFly, fxDebris).`
+      );
+    }
+    if (spectacle.characterVarietyCues.length < 3) {
+      warnings.push(
+        `Desain karakter belum beragam (terdeteksi ${spectacle.characterVarietyCues.length}/6 indikator). Tambahkan variasi rambut/topi [ext: hatOn], pakaian [ext: outfit], kacamata/aksesoris [ext: face/prop] agar tokoh tidak monoton.`
+      );
+    }
+    if (!spectacle.hasProductionContract) {
+      warnings.push("Tambahkan bagian `## 5. Kontrak Produksi untuk 3d-stickman` agar agen render menerapkan ekstensi karakter, efek kustom, dan skala dunia secara penuh.");
+    }
   }
 
   const rawVoOnly = sections.map((s) => s.voLines.join(" ")).join(" ");
@@ -490,6 +605,7 @@ export function analyzeMarkdown(
       under10Min: durIdeal <= MAX_DURATION_SEC,
       factsVerified: facts.present && facts.verified > 0 && facts.unsourced.length === 0,
     },
+    spectacle,
     facts,
     beatChecklist,
     beats: beatStats,

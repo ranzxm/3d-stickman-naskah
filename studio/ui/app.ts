@@ -17,6 +17,20 @@ interface ProjectSummary {
   voUri: string | null;
 }
 
+interface SpectacleMetrics {
+  score: number;
+  grade: "SINEMATIK" | "CUKUP" | "MINIM";
+  shotCount: number;
+  recommendedMinShots: number;
+  kicksCount: number;
+  uniqueFx: string[];
+  cinematicCues: string[];
+  characterVarietyCues: string[];
+  hasOutdoorScale: boolean;
+  hasCrowd: boolean;
+  hasProductionContract: boolean;
+}
+
 interface AnalysisResult {
   title: string;
   mode: "SCRIPT" | "VO_SHEET";
@@ -37,6 +51,7 @@ interface AnalysisResult {
     under10Min: boolean;
     factsVerified: boolean;
   };
+  spectacle?: SpectacleMetrics;
   facts: { present: boolean; total: number; verified: number; unsourced: string[]; hasBeat5Fact: boolean };
   beatChecklist: Array<{
     key: string;
@@ -89,6 +104,7 @@ interface DraftForm {
   tone: string;
   folderBase: string;
   niche: string;
+  customNiche: string;
   ideaCount: number;
   draftText: string;
   voLocked: boolean;
@@ -145,6 +161,7 @@ const state = {
     tone: "Gaya Kapal Vasa (megah → tegang → deadpan ironis)",
     folderBase: "",
     niche: "Sejarah & Kegagalan Teknik",
+    customNiche: "",
     ideaCount: 5,
     draftText: "",
     voLocked: false,
@@ -299,25 +316,27 @@ function effectiveTtsModel(): string {
 function buildGeneratedPrompt(): string {
   const f = state.draftForm;
   if (f.mode === "ide") {
+    const activeNiche =
+      f.niche.startsWith("Kustom") && f.customNiche.trim() ? f.customNiche.trim() : f.niche;
     return [
-      `Gunakan skill ide-topik dari plugin 3d-stickman-naskah.`,
-      `Carikan ${f.ideaCount} ide cerita nyata untuk video 3D Stickman bergaya Kapal Vasa.`,
-      `- Niche/tema: ${f.niche}`,
+      `Gunakan skill ide-topik (v2.0) dari plugin 3d-stickman-naskah.`,
+      `Carikan ${f.ideaCount} ide cerita nyata yang eksplosif secara visual (outdoor megah, aksi kinetik 3D, karakter beragam) untuk video 3D Stickman.`,
+      `- Niche/kategori: ${activeNiche}`,
       `- Format target: ${f.format} (${f.format === "9:16" ? "Shorts/Reels/TikTok, ~60-90 detik" : "YouTube landscape, 3-10 menit"})`,
-      `Verifikasi setiap fakta lewat riset web (tanpa mengarang fakta lucu), lalu tampilkan Hook, Hero Visual 3D, Fakta Ironis Beat 5, Analogi Visual Beat 6, dan Twist Penutup untuk setiap ide.`,
+      `Verifikasi setiap fakta lewat riset web (tanpa mengarang fakta lucu), lalu tampilkan Hook, Momen "WAH" 3D & Panggung Outdoor, Cast Beragam, Fakta Ironis Beat 5, Analogi Kinetik Beat 6, dan Twist Penutup untuk setiap ide.`,
     ].join("\n");
   }
 
   if (f.mode === "bedah") {
     const modeLabel = f.voLocked
-      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO, hanya petakan ke 8 beat, tandai kata pemicu, verifikasi fakta, dan buat arahan visual/audio ke SCRIPT.md)"
-      : "Mode B — Draft naskah masih boleh dipoles, diperketat pacing-nya, dan dilengkapi analogi visual + fakta bersumber ke SCRIPT.md & VO_SHEET.md";
+      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO, hanya upgrade ke storyboard Shot-by-Shot v2.0, skala outdoor, desain karakter anti-monoton [ext: hatOn/outfit/face/prop], kombo fx* & KICKS, dan Kontrak Produksi 3d-stickman di SCRIPT.md)"
+      : "Mode B — Draft naskah boleh dipoles dan di-upgrade penuh ke standar v2.0 (Shot-by-Shot 18+ shot, karakter anti-monoton, kombo fx* & KICKS, fakta bersumber, Kontrak Produksi) ke SCRIPT.md & VO_SHEET.md";
     return [
-      `Gunakan skill bedah-naskah dari plugin 3d-stickman-naskah.`,
+      `Gunakan skill bedah-naskah (v2.0) dari plugin 3d-stickman-naskah.`,
       `- Mode: ${modeLabel}`,
       `- Format target: ${f.format}`,
       f.folderBase ? `- Folder proyek: ${f.folderBase}` : "",
-      `Setelah selesai memvalidasi dengan analyze_script.ts, panggil tool open_studio dengan projectDir proyek tersebut agar hasilnya langsung muncul di 3D Stickman Studio (siap generate VO pakai Gemini TTS).`,
+      `Pastikan lolos analyze_script.ts dengan Skor Visual ≥ 75/100, lalu panggil tool open_studio dengan projectDir proyek tersebut agar hasilnya langsung muncul di 3D Stickman Studio.`,
       ``,
       `Berikut naskah/transkrip VO saya:`,
       `"""`,
@@ -334,15 +353,15 @@ function buildGeneratedPrompt(): string {
     ? `Simpan SCRIPT.md dan VO_SHEET.md di subfolder proyek di dalam "${f.folderBase.trim()}".`
     : `Simpan SCRIPT.md dan VO_SHEET.md di folder proyek baru yang rapi.`;
   return [
-    `Gunakan skill generate-naskah dari plugin 3d-stickman-naskah.`,
-    `Buatkan naskah 3D Stickman lengkap (SCRIPT.md + VO_SHEET.md) untuk topik: "${topicText}".`,
+    `Gunakan skill generate-naskah (v2.0 Cinematic Spectacle) dari plugin 3d-stickman-naskah.`,
+    `Buatkan naskah 3D Stickman lengkap (SCRIPT.md Shot-by-Shot Director's Blueprint + VO_SHEET.md) untuk topik: "${topicText}".`,
     `- Format: ${f.format}`,
-    `- Target durasi: ${Math.round(f.targetSec)} detik (~${est.wordsIdeal} kata, ${est.chapters > 1 ? `${est.chapters} babak untuk bab1..bab${est.chapters}.ts` : "1 babak penuh 8 beat"})`,
+    `- Target durasi: ${Math.round(f.targetSec)} detik (~${est.wordsIdeal} kata, minimal ${est.estShots} shot bernomor, ${est.chapters > 1 ? `${est.chapters} babak untuk bab1..bab${est.chapters}.ts` : "1 babak penuh 8 beat"})`,
     `- Bahasa VO: ${f.language}`,
     `- Gaya & nuansa: ${f.tone}`,
-    `- VO akan digenerate menggunakan Gemini TTS (${effectiveTtsModel()}, suara ${state.ttsConfig.voiceName}).`,
+    `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth (FOREGROUND + Hero kinetik pose(state) + kerumunan/horizon), desain karakter ANTI-MONOTON (rambut/topi [ext: hatOn], pakaian [ext: outfit], aksesoris wajah/tangan [ext: face/prop] berbeda di tiap tokoh & kerumunan beragam), kombo 5+ efek kustom fx* & 4+ KICKS, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
     `- ${targetDirNote}`,
-    `Pastikan semua fakta & lelucon Beat 5 diverifikasi lewat riset web, validasi dengan analyze_script.ts hingga PASS, lalu panggil tool open_studio dengan projectDir proyek tersebut agar bisa langsung generate VO di Studio.`,
+    `Pastikan semua fakta & lelucon Beat 5 diverifikasi lewat riset web, validasi dengan analyze_script.ts hingga PASS + Skor Visual ≥ 75/100, lalu panggil tool open_studio dengan projectDir proyek tersebut.`,
   ].join("\n");
 }
 
@@ -701,10 +720,14 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
   const pctClass = pct > 100 ? "err" : pct > 85 ? "warn" : "";
   const maxBeatWords = Math.max(1, ...qa.beats.map((b) => b.words));
 
-  const fixPrompt = `Perbaiki masalah QA pada SCRIPT.md di folder "${state.activeProject?.dir ?? ""}" sesuai aturan 3d-stickman-naskah:\n${[
+  const fixPrompt = `Perbaiki masalah QA dan tingkatkan intensitas visual & variasi karakter (v2.0 Cinematic Spectacle) pada SCRIPT.md di folder "${state.activeProject?.dir ?? ""}" sesuai aturan 3d-stickman-naskah:\n${[
     ...qa.errors.map((e) => `- ERROR: ${e}`),
     ...qa.warnings.map((w) => `- WARNING: ${w}`),
-  ].join("\n")}\nSetelah selesai, validasi ulang dengan analyze_script.ts dan panggil open_studio untuk menyegarkan Studio.`;
+  ].join("\n")}\nPastikan SCRIPT.md berbentuk storyboard Shot-by-Shot (≥ ${qa.spectacle?.recommendedMinShots ?? 18} shot), punya panggung outdoor megah, desain karakter ANTI-MONOTON ([ext: hatOn/outfit/face/prop] berbeda tiap tokoh + kerumunan beragam), kombo efek fx* kustom, KICKS beruntun, dan "## 5. Kontrak Produksi untuk 3d-stickman". Validasi ulang dengan analyze_script.ts hingga Skor Visual ≥ 80/100 lalu panggil open_studio.`;
+
+  const sp = qa.spectacle;
+  const spBadge = sp ? (sp.grade === "SINEMATIK" ? "ok" : sp.grade === "CUKUP" ? "warn" : "err") : "info";
+  const spFill = sp ? (sp.score >= 80 ? "" : sp.score >= 55 ? "warn" : "err") : "";
 
   return `
     <div class="card">
@@ -717,8 +740,8 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
         <div class="actions">
           <button class="btn btn-primary btn-sm" id="btn-go-tts">Generate VO (Gemini TTS) →</button>
           ${
-            (qa.errors.length > 0 || qa.warnings.length > 0) && state.canMessage
-              ? `<button class="btn btn-sm" id="btn-ai-fix">Minta AI Perbaiki QA</button>`
+            ((qa.errors.length > 0 || qa.warnings.length > 0) || (sp && sp.score < 80)) && state.canMessage
+              ? `<button class="btn btn-sm" id="btn-ai-fix">${sp && sp.score < 80 ? "⚡ Upgrade Visual & QA di Chat" : "Minta AI Perbaiki QA"}</button>`
               : ""
           }
           ${
@@ -769,6 +792,27 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
             .join("")}
         </div>
       </div>
+
+      ${
+        sp && qa.mode === "SCRIPT"
+          ? `<div class="tts-status-box" style="margin-top:11px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span class="kpi-label" style="display:inline;margin-right:6px;">Skor Intensitas Visual & Karakter (Spectacle QA)</span>
+                  <span class="badge ${spBadge}">${sp.score}/100 · ${sp.grade}</span>
+                </div>
+                <span class="muted">Shot: <b>${sp.shotCount}</b>/${sp.recommendedMinShots} · KICKS: <b>${sp.kicksCount}</b> · Efek fx*: <b>${sp.uniqueFx.length}</b> · Karakter: <b>${sp.characterVarietyCues.length}/6</b></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill ${spFill}" style="width:${Math.max(4, sp.score)}%"></div></div>
+              <div class="chips" style="margin-top:7px;">
+                <span class="badge ${sp.hasOutdoorScale ? "ok" : "warn"}">${sp.hasOutdoorScale ? "✓" : "!"} Skala Outdoor 3D</span>
+                <span class="badge ${sp.hasCrowd ? "ok" : "warn"}">${sp.hasCrowd ? "✓" : "!"} Kerumunan Ramai</span>
+                <span class="badge ${sp.characterVarietyCues.length >= 3 ? "ok" : "warn"}">${sp.characterVarietyCues.length >= 3 ? "✓" : "!"} Karakter Anti-Monoton (${sp.characterVarietyCues.length}/6)</span>
+                <span class="badge ${sp.hasProductionContract ? "ok" : "warn"}">${sp.hasProductionContract ? "✓" : "!"} Kontrak Produksi 3d-stickman</span>
+              </div>
+            </div>`
+          : ""
+      }
 
       <div class="chips" style="margin-top:10px;">
         <span class="badge ${qa.checks.hasFlashAt ? "ok" : "warn"}">${qa.checks.hasFlashAt ? "✓" : "!"} FLASH_AT</span>
@@ -945,7 +989,7 @@ function renderGeneratorTab(): string {
           ? `
           <div class="grid-2">
             <div class="field">
-              <label>Niche / Kategori Cerita</label>
+              <label>Niche / Kategori Cerita <span class="muted">18 kategori + kustom</span></label>
               <select class="select" id="f-niche">
                 ${NICHE_OPTIONS.map((n) => `<option value="${esc(n)}" ${f.niche === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
               </select>
@@ -955,6 +999,34 @@ function renderGeneratorTab(): string {
               <select class="select" id="f-ideacount">
                 ${[3, 4, 5].map((n) => `<option value="${n}" ${f.ideaCount === n ? "selected" : ""}>${n} ide terverifikasi</option>`).join("")}
               </select>
+            </div>
+          </div>
+          ${
+            f.niche.startsWith("Kustom")
+              ? `<div class="field">
+                  <label>Tulis Niche / Tema Kustom Anda</label>
+                  <input class="input" id="f-custom-niche" placeholder="Contoh: Sejarah kereta api kolonial, blunder game AAA, kisah mata-mata Perang Dingin..." value="${esc(f.customNiche || "")}" />
+                </div>`
+              : ""
+          }
+          <div class="field">
+            <label>Pilih Cepat Niche Populer</label>
+            <div class="chips">
+              ${[
+                "Sejarah & Kegagalan Teknik",
+                "Bisnis, Ekonomi & Blunder Korporasi",
+                "Luar Angkasa & Misi Antariksa",
+                "Olahraga & Insiden Kompetisi Kocak",
+                "Kriminal Unik, Pencurian & Penipuan Sejarah",
+                "Sejarah Nusantara & Indonesia",
+                "Teknologi, Komputer & Bug Legendaris",
+                "Kuliner, Makanan & Asal-Usul Unik",
+              ]
+                .map(
+                  (n) =>
+                    `<button class="chip ${f.niche === n ? "active" : ""}" data-quick-niche="${esc(n)}">${esc(n)}</button>`
+                )
+                .join("")}
             </div>
           </div>
           <div class="field">
@@ -1681,8 +1753,20 @@ function wireEvents() {
   });
   document.getElementById("f-niche")?.addEventListener("change", (e) => {
     state.draftForm.niche = (e.target as HTMLSelectElement).value;
+    scheduleFormSave();
+    render();
+  });
+  document.getElementById("f-custom-niche")?.addEventListener("input", (e) => {
+    state.draftForm.customNiche = (e.target as HTMLInputElement).value;
     updatePromptPreviewOnly();
     scheduleFormSave();
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-quick-niche]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.draftForm.niche = btn.dataset.quickNiche || NICHE_OPTIONS[0];
+      scheduleFormSave();
+      render();
+    });
   });
   document.getElementById("f-ideacount")?.addEventListener("change", (e) => {
     state.draftForm.ideaCount = Number((e.target as HTMLSelectElement).value);

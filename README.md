@@ -6,12 +6,12 @@ Plugin Antigravity khusus untuk meriset, merancang, menulis, dan mengaudit naska
 
 | Komponen | Nama | Fungsi |
 | :--- | :--- | :--- |
-| **MCP App GUI** | `3D Stickman Studio` (`open_studio`) | Antarmuka visual interaktif di **side pane (`+`)** & **full-page sidebar kiri** berisi 4 tab: Form Generator + Kalkulator Pacing, Editor `SCRIPT.md`/`VO_SHEET.md` + Dashboard QA 8-Beat live, **VO & Gemini TTS** (generate `voice/voice.wav` AI + tes suara + pemutar audio + teleprompter), dan Katalog Visual/Audio Mesin. |
-| **MCP Tool TTS** | `generate_vo_gemini` | Generate audio Voice-Over AI (`voice/voice.wav`, 24 kHz PCM WAV) memakai Gemini Native TTS (`gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts` / kustom) dengan sisipan jeda presisi untuk `[jeda Xs]` & `HENING`. |
-| **Skill** | `generate-naskah` | Riset fakta bersumber + tulis `SCRIPT.md` (format 8-beat & multi-babak) + `VO_SHEET.md` siap TTS/rekam + blueprint set/cast/audio mesin `3d-stickman`. |
-| **Skill** | `bedah-naskah` | Audit, tandai beat, poles, atau adaptasi naskah draft / transkrip VO yang sudah dimiliki pengguna agar siap masuk `3d-stickman`. |
-| **Skill** | `ide-topik` | Riset dan pitch 3–5 ide cerita nyata (sejarah, sains, teknik, tokoh) yang paling cocok dengan visual prosedural dan formula 8-beat `3d-stickman`. |
-| **Validator** | `analyze_script.ts` | Skrip Bun/TypeScript otomatis untuk menghitung jumlah kata, estimasi durasi & frame (30 fps), cek kelengkapan 8 beat, batas 10 menit, sumber fakta, larangan teks layar, cue `FLASH_AT`/`HENING`, serta menghasilkan daftar kata sulit untuk `stt.py`. |
+| **MCP App & Web GUI** | `3D Stickman Studio` (`open_studio` / `bun run web`) | Antarmuka 4 tab di **side pane (`+`)**, **sidebar kiri**, & **browser (`localhost:3456`)**: Form Generator (18 niche + kustom) & Kalkulator Pacing, Editor `SCRIPT.md`/`VO_SHEET.md` + **Spectacle & Character Diversity QA**, **VO & Gemini TTS + Ekspor 1-Klik Google AI Studio**, serta **Katalog Mesin 7 Kategori** (rambut/pakaian/aksesoris anti-monoton + efek `fx*` high-impact). |
+| **MCP Tool TTS** | `generate_vo_gemini` | Generate audio Voice-Over AI (`voice/voice.wav`, 24 kHz PCM WAV) memakai Gemini Native TTS (`gemini-3.8-flash-tts`, auto-fallback ke `flash-lite` pada 429) dengan jeda presisi untuk `[jeda Xs]` & `HENING`. |
+| **Skill** | `generate-naskah` | Riset fakta bersumber + tulis `SCRIPT.md` v2.0 (*Shot-by-Shot Director's Blueprint*, karakter anti-monoton, Kontrak Produksi `3d-stickman`) + `VO_SHEET.md` ramah Gemini TTS. |
+| **Skill** | `bedah-naskah` | Audit, upgrade visual/karakter, atau tandai beat naskah draft / transkrip VO existing agar memenuhi standar sinematik `3d-stickman`. |
+| **Skill** | `ide-topik` | Riset & pitch 3–5 ide cerita nyata berintensitas visual tinggi dari **18 niche + niche kustom**. |
+| **Validator** | `analyze_script.ts` | Validasi durasi/frame (30 fps), 8 beat, fakta bersumber, bebas teks layar, **Skor Intensitas Visual & Variasi Karakter (0–100)**, serta generator perintah `stt.py`. |
 | **Rule** | `rules/AGENTS.md` | Menjaga konsistensi aturan emas `3d-stickman` setiap kali mengerjakan naskah. |
 
 ## Output yang Dihasilkan

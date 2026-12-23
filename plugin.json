@@ -1,10 +1,10 @@
 {
   "name": "3d-stickman-naskah",
   "displayName": "3D Stickman Naskah",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "author": "ranzxm",
   "repository": "https://github.com/ranzxm/3d-stickman-naskah",
-  "description": "Studio GUI interaktif + pembuat naskah & generator VO AI (Gemini Native TTS) untuk skill 3d-stickman: riset fakta bersumber, editor SCRIPT.md + dashboard QA 8-beat live, sintesis voice/voice.wav dengan jeda presisi, ekspor 1-klik Google AI Studio, dan mode Standalone Web GUI untuk OpenCode/Codex.",
+  "description": "Studio GUI interaktif + pembuat naskah sinematik v2.0 (Shot-by-Shot Spectacle, Karakter Anti-Monoton, 18 Niche Ide, QA Visual, Gemini Native TTS & Ekspor 1-Klik Google AI Studio) untuk skill 3d-stickman — mendukung Antigravity, OpenCode, dan Codex.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Buka GUI 3D Stickman Studio untuk merancang naskah & generate VO Gemini TTS",

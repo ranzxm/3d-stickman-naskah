@@ -1,9 +1,10 @@
-# Template Baku: `SCRIPT.md` dan `VO_SHEET.md`
+# Template Baku v2.0: `SCRIPT.md` (*Director's Spectacle Blueprint*) dan `VO_SHEET.md`
 
-Ikuti struktur markdown di bawah ini persis agar:
-1. Langsung kompatibel dengan Langkah 1 skill **`3d-stickman`**.
-2. Bisa diparse dan divalidasi secara akurat oleh **`scripts/analyze_script.ts`** (khususnya
-   blok kutipan `> ...` untuk teks VO lisan, heading `### Beat N: ...`, dan kolom tabel fakta).
+Ikuti struktur markdown ini agar:
+1. Memberikan instruksi visual, kamera, karakter, dan efek yang **padat, heboh, dan konkret**
+   untuk skill **`3d-stickman`** (setara standar *Kapal Vasa*).
+2. Lolos penuh validasi 8-Beat + **Skor Intensitas Visual & Variasi Karakter** di `analyze_script.ts`
+   dan **3D Stickman Studio**.
 
 ---
 
@@ -16,7 +17,7 @@ Ikuti struktur markdown di bawah ini persis agar:
 - **Format:** `9:16` <!-- atau `16:9` jika diminta user -->
 - **Target Durasi:** `90 detik` <!-- maks mutlak 600 detik / 10 menit -->
 - **Bahasa VO:** `Indonesia`
-- **Struktur:** `1 Babak (8 Beat)` <!-- atau `4 Babak (Video Panjang)` -->
+- **Struktur:** `1 Babak (8 Beat · 20 Shot)` <!-- atau `4 Babak (Video Panjang)` -->
 
 ---
 
@@ -24,7 +25,7 @@ Ikuti struktur markdown di bawah ini persis agar:
 
 | No | Fakta / Klaim / Lelucon Nyata | Tahun / Angka | Sumber Terverifikasi | Dipakai di Beat |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | <Fakta hook yang mengejutkan> | <Tahun / angka> | <Nama sumber + URL> | Beat 1 |
+| 1 | <Fakta hook mengejutkan> | <Tahun / angka> | <Nama sumber + URL> | Beat 1 |
 | 2 | <Fakta latar & ambisi> | <Tahun / angka> | <Nama sumber + URL> | Beat 2 |
 | 3 | <Fakta eskalasi 1–3> | <Tahun / angka> | <Nama sumber + URL> | Beat 3 |
 | 4 | <Fakta momen gagal/kronologi> | <Tahun / angka> | <Nama sumber + URL> | Beat 4 |
@@ -35,110 +36,110 @@ Ikuti struktur markdown di bawah ini persis agar:
 
 ---
 
-## 2. Blueprint Produksi (Ramah Mesin `3d-stickman`)
+## 2. Blueprint Produksi & Desain Karakter Anti-Monoton
 
-### Set 3D Reusable (maks 1–3 set utama untuk Short)
-1. **Set A (`<nama_set>`):** <deskripsi singkat + preset `day`/`golden`>.
-2. **Set B (`<nama_set_analogi>`):** <set mini untuk Beat 6>.
-3. **Set C (`<nama_set_akibat>`):** <set untuk Beat 7/8>.
+### A. Set 3D & Skala Dunia (Wajib Kombinasi Outdoor Megah + 3-Lapis Depth!)
+1. **Set A (`<nama_set_outdoor>` — Outdoor Skala Megah, `day`):** <langit luas + awan + horizon kota/laut/gunung + objek `FOREGROUND` dekat lensa + area kerumunan 40–80 stickman>.
+2. **Set B (`<nama_set_aksi>` — Set Eskalasi/Klimaks, `day`/`golden`):** <properti bergerak besar + bukaan/jendela ke langit atau arena luas, bukan ruangan kotak polos>.
+3. **Set C (`<nama_set_analogi>` — Set Analogi Beat 6, `day`):** <halaman/meja terbuka cerah berlatar pohon & awan dengan mainan kinetik>.
 
-### Properti Hero Prosedural (`templates/film/` pattern)
-- **<Nama Properti Hero>:** <bentuk geometris utama + parameter gerak `pose(state)` per frame>.
-- **Properti Analogi (Beat 6):** <benda sehari-hari sederhana yang menjelaskan sebab-akibat>.
+### B. Properti Hero Prosedural & Animasi `pose(state)`
+- **<Properti Hero 1>:** <bentuk geometris + minimal 3–5 bagian bergerak di `pose(state)`: pintu terbuka, sirip berbelok, miring/retak/meledak/tenggelam, emissive glow>.
+- **Skala Massal (`InstancedMesh`):** <objek berjumlah banyak mis. 30+ pekerja/tentara/bom/meriam/puing/kendaraan bergerak serentak>.
+- **Properti Analogi (Beat 6):** <benda rumah tangga/mainan yang punya gerakan fisik jelas & lucu>.
 
-### Daftar Tokoh Stickman (`toon.ts`)
-| Tokoh | Build | Topi & Outfit Native | Peran |
-| :--- | :--- | :--- | :--- |
-| `<Tokoh Utama>` | `stout` | `crown` / `brim`, jas `#2c4a96`, selempang `#f2c445` | <peran singkat> |
-| `<Insinyur/Ahli>` | `adult` | `tophat` / `cap`, jas `#b36d38` | <peran singkat> |
-| `<Anak Analogi>` | `kid` | `cap` merah `#e2453c`, jaket `#f08a2c` | Peraga analogi Beat 6 |
-| `<Kerumunan>` | `adult` | variasi `townsfolk` / `beanie` / `bonnet` | Penonton / pekerja |
+### C. Daftar Tokoh & Variasi Visual (Anti-Monoton — Wajib Beda Siluet!)
+| Tokoh | Build & Scale | Rambut / Tutup Kepala (`hatOn`) | Pakaian & Warna Kontras (`bodyFront`) | Aksesoris Wajah & Tangan |
+| :--- | :--- | :--- | :--- | :--- |
+| `<Tokoh 1>` | `adult` · `1.04` | `hair_messy` `[ext: hatOn]` cokelat tua | `lab_coat` `[ext: outfit]` putih `#ece6da` + dasi merah `#c4482c` | `glasses_round` `[ext: face]`, pegang `blueprint` `[ext: prop]` |
+| `<Tokoh 2>` | `stout` · `1.08` | `tophat` / `fedora` gelap + `eyebrows_bushy` | `suit_tie` biru tua `#2f4f9a` + rompi emas `#e8bc4c` | `moustache` tebal, `monocle`, pegang `gavel` / `folder_red` |
+| `<Tokoh 3>` | `adult` · `0.95` | `hair_bun` / `hardhat` kuning `[ext: hatOn]` | `overalls` / `apron` terakota `#d97724` + kemeja krem | `glasses_square`, pegang `wrench` / `megaphone` |
+| `<Anak Analogi>` | `kid` · `0.76` | `cap` merah `#e2453c` + `hair_spiky` | `hoodie` / jaket oranye cerah `#f08a2c` + celana biru | `bandaid` pipi, pegang properti analogi |
+| `<Kerumunan (50+ orang)>` | campuran `adult`/`stout`/`kid` (`0.72–1.08`) | 4+ gaya acak: `hair_bob`, `hair_curly`, `cap`, `beanie`, `bonnet`, `hijab`, `brim` | 8 warna jaket/gaun jenuh berbeda + variasi `SKINS` 4 warna | 25% berkacamata/kumis, sebagian bawa `flag` / melambai |
 
-### Konsep Musik & Audio (`instruments.py` & `sfx_gen.py`)
-- **Tema Utama (8 birama):** <tangga nada, tempo BPM, instrumen utama mis. `brass` horn + `tuba` + `snare`>.
-- **Peta Suasana Musik:** Hook/Latar (fanfare) → Eskalasi (`pluck` pizzicato + `timpani`) → Gagal (`pad` tremolo → kromatik `tuba` + `snare_roll`) → Punchline (**`HENING 1.2s`**) → Analogi (`musicbox` + `pluck`) → Akibat (`golden` pompous `brass`) → Penutup (reprise hangat).
-- **SFX Kunci:** <daftar fungsi `sfx_gen.py` yang dipakai>.
+### D. Katalog Efek 2D Kustom (`cast.ts` `Pen` API) & Audio Multi-Layer
+- **Efek Kustom Wajib Digambar:** `fxSmoke`, `fxSpeedLines`, `fxExplosion`, `fxDebris`, `fxPaperFly`, `fxSweat`, `fxHatFly`, `fxConfetti` *(sesuaikan cerita — minimal 4–6 efek kustom!)*.
+- **Tema Musik Utama (8 birama):** <tangga nada, BPM, instrumen `instruments.py`>.
+- **Multi-Layer SFX (`sfx_gen.py`):** <lapisan benturan + ambient + reaksi kerumunan `crowd`/`gasp`/`whoa`/`cheer` + **`HENING 1.2s`** total di Beat 5>.
 
 ---
 
-## 3. Naskah Per Beat
+## 3. Naskah & Storyboard Shot-by-Shot (Target: 1 Shot Tiap 3–4,5 Detik)
 
-> **Konvensi:** Semua teks di dalam blockquote (`> ...`) adalah **teks VO lisan**. Kata **tebal** adalah kata pemicu cut kamera / ekspresi / `KICKS` (visual jatuh 0–3 frame sebelum kata). Penanda jeda memakai `[jeda 0.5s]` atau `[jeda 1.2s]`.
-
-<!-- Untuk video panjang 3–10 menit, tambahkan heading `### Babak 1: <Judul Babak>` sebelum beat-beat di dalam babak tersebut. -->
+> **Konvensi:** Teks di dalam blockquote (`> ...`) adalah **teks VO lisan**. Kata **tebal** adalah kata pemicu (cut kamera / ekspresi / `KICKS` jatuh 0–3 frame sebelum kata). Penanda jeda memakai `[jeda 0.4s]` atau `[jeda 1.2s — HENING]`.
 
 ### Beat 1: Hook
-> <Kalimat hook 1–2 kalimat tajam dengan **kata pemicu** di akhir.> [jeda 0.4s]
+> <1–2 kalimat hook paling absurd dengan **kata pemicu** tajam.> [jeda 0.4s]
 
-- **Shot & Cahaya:** Shot 1–2 (`day`), `crowd: none` → `<hero>`.
-- **Kamera & Transisi:** Close-up hero → `cut` ke wide megah pada **kata pemicu**, `pushK`, `roll: -0.03 → +0.035`. **`FLASH_AT` (kilat putih 4 frame) tepat di akhir kalimat Hook.** Framing `9:16`: subjek bertumpuk vertikal.
-- **Visual & Ekspresi:** <aksi visual konkret tanpa teks layar>.
-- **Audio & SFX:** Tema fanfare mulai + `cymbal` crash di `FLASH_AT`.
+- **Shot 1 (0–3 s · `day` · Worm's-Eye Close-Up):** `DOF: 14 px`, `pushK`, `roll: -0.035`. Objek `FOREGROUND` siluet dekat lensa → kamera mendongak ke properti hero raksasa yang mulai bergerak (`pose(state)`). Musik fanfare `brass` + `snare` langsung menghentak.
+- **Shot 2 (3–6 s · `day` · Wide Reveal + `FLASH_AT`):** `cut` pada **kata pemicu** + **`KICKS`** ringan + `roll: +0.035`. Penutup/aksi spektakuler terbuka dengan kombo `fxSpeedLines` + `fxBurst`, tokoh utama `grin` gestur `point`, latar langit cerah. **`FLASH_AT` (kilat putih 4 frame) + `cymbal` crash di akhir kalimat Hook.**
 
 ### Beat 2: Latar
-> <Teks VO latar tahun, tempat, dan kebanggaan dengan **kata pemicu**.>
+> <Latar tahun, tempat, ambisi megah, dan pemicu ide dengan **kata pemicu**.>
 
-- **Shot & Cahaya:** Shot 3–5 (`day`).
-- **Kamera & Transisi:** Aerial establishing (`DOF: 0`) → `glide` 28f ke detail angka visual (`pushK` + punch).
-- **Visual & Ekspresi:** <tokoh utama ekspresi `grin`, gestur `up`/`point`, properti menunjukkan skala>.
-- **Audio & SFX:** Tema fanfare lanjut + `glock` kilau + SFX `<nama_sfx>`.
+- **Shot 3 (6–10 s · `day` · Aerial Crane Sweep):** `DOF: 0`, `zoom` aerial luas memperlihatkan kota/lautan/arena penuh objek bergerak (`InstancedMesh`) + awan melintas + efek `fxSplash`/`fxSmoke`.
+- **Shot 4 (10–14 s · `day` · Medium Hero + Crowd):** `cut` ke tokoh utama (`glasses_round`, `lab_coat`) mendongak mendapat ilham (`neutral` → `grin`, `arms: up`) dengan `fxBurst` kecil di atas kepala; kerumunan latar bereaksi.
+- **Shot 5 (14–18 s · `day` · Tracking Dolly):** `glide` 26f + punch `pushK` pada **kata pemicu** mengikuti properti hero berputar/beraksi + kilau `glock`.
 
 ### Beat 3: Eskalasi
-> <Tangga 1–3/4 kenaikan ketegangan dan tanda bahaya dengan **kata pemicu**.> [jeda 0.5s]
+> <3–4 tangga kenaikan ketegangan, skala makin besar, dan *visual gag* dengan **kata pemicu**.> [jeda 0.5s]
 
-- **Shot & Cahaya:** Shot 6–10 (`day`).
-- **Kamera & Transisi:** `XFADE` 10f ke set tes/persiapan → serangkaian `cut` & `glide` makin rapat, `roll` bergantian ±0.04.
-- **Visual & Ekspresi:** <transisi ekspresi `grin` → `nervous` → `stern`, gestur `fist`/`point`, efek `fxCreak`>.
-- **Audio & SFX:** Musik pindah ke `pluck` pizzicato + `timpani` per beat + `stab` + `cymbal` di puncak eskalasi.
+- **Shot 6 (18–22 s · `day` · `XFADE 10f` Wide Aksi Massal):** Kerumunan 30+ pekerja/warga beraneka rambut & baju bergerak cepat (`march` / `stroll`), `FOREGROUND` tumpukan properti, `pluck` pizzicato + `timpani` mulai menghentak.
+- **Shot 7 (22–26 s · `day` · Punch Cut + `KICKS`):** `cut` pada **kata pemicu** + **`KICKS`**, hujan koin/dana (`fxMoneyRain` + `clink`) atau skala besar meledak masuk frame, `roll: -0.04`.
+- **Shot 8 (26–30 s · `day` · High-Speed Action Close-Up):** `cut` cepat + `fxSpeedLines` + `fxSweat` + `roll: +0.04`, aksi cepat mekanik/slapstick (properti hero bergoyang/mematuk/meluncur cepat), rentetan SFX `thock`/`column_stomp`.
+- **Shot 9 (30–34 s · `day` · Flash-Forward / Puncak Eskalasi):** `glide` 24f memperlihatkan seluruh mekanisme bekerja serempak dengan `stab` + `cymbal`, tokoh pendukung `nervous` sementara tokoh utama `grin` terlalu percaya diri.
 
 ### Beat 4: Momen Gagal / Patah
-> <Gelombang 1 (sempat lega) lalu gelombang 2 (puncak kegagalan) dengan **kata pemicu**.> [jeda 0.6s]
+> <Gelombang #1 sempat selamat/lega, lalu Gelombang #2 puncak kegagalan dengan **kata pemicu**.> [jeda 0.6s]
 
-- **Shot & Cahaya:** Shot 11–16 (`day`).
-- **Kamera & Transisi:** `XFADE` 10f → `cut` + **`KICKS`** tepat di kata benturan/patah!
-- **Visual & Ekspresi:** <kerumunan `cheer` → `shock` → `relief` (gelombang 1) → `shock` + `fxSplash`/`fxBurst`/`fxWind`>.
-- **Audio & SFX:** `pad` tremolo → chord lega singkat → `pad` tremolo → turunan kromatik `tuba` + `snare_roll` + `cymbal` + SFX bencana.
+- **Shot 10 (34–38 s · `day` · `XFADE 10f` Confrontation):** Panel/lawan berekspresi `stern` (`tophat`, `monocle`) berdiri mengelilingi arena dengan `pad` tremolo tegang.
+- **Shot 11 (38–42 s · `day` · Gelombang #1 — Bahaya):** `cut` + **`KICKS`** + `fxWind`/`fxCreak`/`fxSweat`, gangguan besar terjadi, tokoh utama `nervous`.
+- **Shot 12 (42–45 s · `day` · Harapan Palsu):** `cut` cepat ke momen nyaris berhasil (`relief_open`, `arms: up`, akord mayor cerah + `glock`), kerumunan sempat bersorak singkat (`cheer`).
+- **Shot 13 (45–49 s · `day` · Gelombang #2 — Hantaman Fatal):** `cut` keras + **Multi-Hit `KICKS`** pada **kata pemicu**! Properti patah/meledak/map dibanting dengan kombo **`fxExplosion` / `fxBurst` + `fxPaperFly` + `fxHatFly` + `fxDebris`**, tokoh `shock`/`fall`, turunan kromatik `tuba` *fall* + `snare_roll` + `cymbal` + `gasp` kerumunan!
 
 ### Beat 5: Lelucon Datar / Ironi
-> [jeda 1.2s] <Satu atau dua kalimat deadpan ("Untungnya… / Sayangnya…") dari **fakta nyata** bersumber.> [jeda 0.5s]
+> [jeda 1.2s — HENING] <1–2 kalimat deadpan kering dari **fakta nyata** bersumber.> [jeda 0.5s]
 
-- **Shot & Cahaya:** Shot 17 (`day`).
-- **Kamera & Transisi:** `cut` ke medium shot datar, `pushK` pelan, tanpa `roll` heboh.
-- **Visual & Ekspresi:** <tokoh/kerumunan ekspresi `neutral` → `dazed`, gestur `shrug`, efek `fxStars` atau `fxBubbles` kecil>.
-- **Audio & SFX:** **`HENING 1.2s`** (musik diputus total sebelum dan saat punchline!), hanya ambient tipis / satu bunyi `plop` kering.
+- **Shot 14 (49–55 s · `day` · Deadpan Flat Hold):** `cut` ke medium shot datar (`roll: 0`, `pushK` sangat pelan `0.0015`). **`HENING 1.2s` total (musik diputus mati!)**. Semua pejabat serempak `neutral` → `shrug`; tokoh utama `dazed` + `fxStars` kecil berputar pelan (atau 1 helai `fxFeathers` / `fxPaperFly` jatuh lambat + 1 bunyi `plop` kering).
 
 ### Beat 6: Penjelasan Analogi
-> <Penjelasan satu prinsip fisika/sebab melalui analogi mainan/benda sehari-hari dengan **kata pemicu**.>
+> <Penjelasan 1 prinsip sebab-akibat lewat analogi benda sehari-hari yang kinetik dengan **kata pemicu**.>
 
-- **Shot & Cahaya:** Shot 18 (`day`), `crowd: kid` (set mini analogi).
-- **Kamera & Transisi:** `XFADE` 10f ke set mini, `DOF: 12 px`, framing vertikal bersih (`9:16`: anak di atas, benda analogi di bawah).
-- **Visual & Ekspresi:** <anak `kid` memperagakan versi stabil (`smile`) lalu versi salah → terbalik (`shock` + `fxRing`/`fxBurst`)>.
-- **Audio & SFX:** Musik berubah ke `musicbox` + `pluck`, SFX `plop`/`wood_crack`, `glock` naik saat terbalik.
+- **Shot 15 (55–61 s · `day` · `XFADE 10f` Set Mini Analogi):** `DOF: 12 px`, `Anak Analogi` (`kid`, `cap` + `hair_spiky`, `hoodie` oranye) di halaman cerah berlatar pohon & awan, memperagakan versi stabil (`smile`) dengan musik `musicbox` + `pluck`.
+- **Shot 16 (61–67 s · `day` · Aksi Flip/Kinetik + `KICKS`):** `glide` 24f mengikuti mainan/benda analogi melenceng/terbalik pada **kata pemicu** + **`KICKS`** ringan + `fxRing`/`fxSpeedLines` + `glock` kilau, anak `shock` lalu `smile_closed`.
 
 ### Beat 7: Akibat
-> <Dampak sejarah, persidangan, atau aturan baru yang lahir dengan **kata pemicu**.>
+> <Dampak sejarah, rahasia, persidangan, atau aturan baru dengan **kata pemicu**.>
 
-- **Shot & Cahaya:** Shot 19 (**`golden`**), `crowd: court` / set akibat.
-- **Kamera & Transisi:** `XFADE` 12f pindah ke suasana senja emas, `glide` antar-tokoh saling menunjuk.
-- **Visual & Ekspresi:** <tokoh-tokoh ekspresi `stern` & `nervous`, saling `point` lalu `shrug`>.
-- **Audio & SFX:** Musik akord `brass` pompous/resmi + `thock` ketukan palu/meja + `babble`.
+- **Shot 17 (67–72 s · `golden` · `XFADE 12f` Senja Emas):** Cahaya berubah ke **`golden`** dengan piringan matahari & rim emas. Tokoh baru berbeda siluet (`uniform_medals` / `shako` / `glasses_square`) menyelinap atau berdebat saling `point` (`whistle` → `stern`) dengan `brass` pompous + `babble`.
+- **Shot 18 (72–76 s · `golden` · Punch Cut Reaksi):** `cut` cepat + `roll: -0.04` pada **kata pemicu**, aksi *visual gag* (menggeleng, menutup peti, atau `fxPaperFly` aturan baru), `thock`/`clink`.
 
 ### Beat 8: Penutup (Callback / Twist)
-> <Twist ironis penutup yang mengembalikan cerita ke masa kini / callback ke Hook dengan **kata pemicu**.> [jeda 0.8s]
+> <Twist ironis masa kini yang mengembalikan objek Hook dengan **kata pemicu**.> [jeda 0.8s]
 
-- **Shot & Cahaya:** Shot 20–21 (`day`), set penutup.
-- **Kamera & Transisi:** `XFADE` 12f → `glide` perlahan menjauh/megah (`pushK` halus hingga ekor).
-- **Visual & Ekspresi:** <kerumunan `smile`/`cheer` + `fxNote`/kilau, callback visual ke objek Hook>.
-- **Audio & SFX:** Reprise tema utama versi hangat (`brass` soft + `glock` + `applause`/`hurrah`), fade-out 1,2 s.
+- **Shot 19 (76–81 s · `day` · `XFADE 12f` Callback Visual):** Objek dari Shot 1–2 tampil kembali dalam konteks tak terduga masa kini (museum/monumen/rekor), tokoh `smile_closed`, kilau `fxNote` & `glock`.
+- **Shot 20 (81–90 s · `day` · Grand Finale Crane Pull-Out):** `cut` lalu **`glide` crane panjang `dur: 95f`** naik menjauh dari **kerumunan 50+ pengunjung beraneka warna/rambut** yang bersorak (`cheer`, `applause`, `fxConfetti`) menuju panorama langit luas. Reprise tema utama hangat + fade-out 1,2 s.
 
 ---
 
-## 4. Ringkasan Shot & Estimasi Pacing
+## 4. Ringkasan Shot & Pacing
 
-| Shot | Beat | Estimasi Detik | Cahaya | Set / Crowd | Fokus Utama |
+| Shot | Beat | Detik | Cahaya | Gerak Kamera | Efek `fx*` & `KICKS` |
 | :---: | :--- | :---: | :---: | :--- | :--- |
-| 1–2 | Beat 1 (Hook) | 0–6 s | `day` | `<Set A>` | <ringkas> |
+| 1–2 | Beat 1 (Hook) | 0–6 s | `day` | Worm's-Eye → Cut + `FLASH_AT` | `fxSpeedLines`, `fxBurst`, `KICKS` |
 | ... | ... | ... | ... | ... | ... |
+
+---
+
+## 5. Kontrak Produksi untuk `3d-stickman` (Wajib Diterapkan di Kode!)
+
+Bagian ini menjadi checklist wajib bagi agen `3d-stickman` saat menulis `toon.ts`, `cast.ts`, `world.ts`, `story.ts`, dan `film_audio.py`:
+
+- **Ekstensi `toon.ts` (Anti-Monoton):** Implementasikan cabang baru di `hatOn` (`<daftar hat/hair kustom>`), `faceFront` (`<kacamata/alis>`), `bodyFront` `p.clip(tp)` (`<lab_coat/suit_tie/overalls/uniform_medals>`), dan `prop` tangan (`<blueprint/gavel/megaphone>`). Dilarang menyamakan rambut/baju antar-tokoh utama atau mengkloning satu outfit untuk kerumunan!
+- **Efek 2D Kustom di `cast.ts`:** Gambar seluruh fungsi `fx*` kustom yang terdaftar di Bagian 2D memakai `Pen` API dengan waktu terkuantisasi `q(u, 30)`.
+- **Kinetika Properti & Skala Dunia di `world.ts`:** Animasikan minimal 3–5 bagian bergerak pada properti hero di `pose(state)`, gunakan `InstancedMesh` untuk objek massal, sertakan objek `FOREGROUND`, dan **jangan menyederhanakan adegan outdoor menjadi ruangan kotak polos**.
+- **Kepadatan Kamera & Benturan di `story.ts`:** Pertahankan minimal **18–24 shot** (untuk 90 dtk), minimal **4–8 titik `KICKS`**, `FLASH_AT`, `XFADE`, variasi `day` ↔ `golden`, *Aerial Crane Sweep* di awal, dan *Grand Crane Pull-Out* di akhir.
+- **Audio Multi-Layer di `film_audio.py`:** Lapiskan SFX benturan + reaksi kerumunan + musik orisinal + **`HENING 1.2s` mutlak** sebelum Beat 5.
 ```
 
 ---
@@ -148,20 +149,19 @@ Ikuti struktur markdown di bawah ini persis agar:
 ```markdown
 # Lembar Rekam VO: <Judul Film>
 
-- **Target Durasi:** `<X> detik` (~`<Y>` kata, kecepatan santai-tegas ~3,0 kata/detik)
-- **Gaya Baca:** Satu nada bercerita yang jernih, ritmis, sedikit datar/ironis saat punchline.
-  Jangan menaikkan volume berteriak (mix `3d-stickman` menjaga gain VO asli).
-- **Simpan hasil rekaman sebagai:** `voice/voice.wav` (mono/stereo WAV, bersih tanpa musik).
+- **Target Durasi:** `<X> detik` (~`<Y>` kata, kecepatan alami ~2,5–3,2 kata/detik)
+- **Gaya Baca (Gemini TTS / Google AI Studio):** `natural, lively Indonesian storyteller, clear articulation, steady calm volume, tight conversational flow, dry deadpan delivery on irony, no theatrical word-stretching`
+- **Simpan audio hasil TTS / rekaman sebagai:** `voice/voice.wav`
 
 ## Panduan Pelafalan Kata Sulit
 | Kata di Naskah | Cara Baca |
 | :--- | :--- |
 | `<Nama Asing 1>` | `<cara baca fonetis>` |
-| `<Istilah 2>` | `<cara baca fonetis>` |
+| `<Singkatan Dibaca Kata>` | Tulis *Title Case* di Teks VO di bawah (mis. `Orcon`, bukan `ORCON`) |
 
 ## Perintah `stt.py` Siap Pakai (Langkah 3 `3d-stickman`)
 ```bash
-python scripts/stt.py voice/voice.wav voice/words.json id "<Nama Asing 1>, <Istilah 2>, <Tahun/Istilah Kunci>"
+python scripts/stt.py voice/voice.wav voice/words.json id "<Nama Asing 1>, <Istilah 2>, <Tahun>"
 ```
 
 ---
@@ -171,13 +171,13 @@ python scripts/stt.py voice/voice.wav voice/words.json id "<Nama Asing 1>, <Isti
 ### [Beat 1 — Hook] *(penuh energi, potong tegas di akhir)*
 <Teks VO bersih persis sama kata-per-kata dengan SCRIPT.md> [jeda 0.4s]
 
-### [Beat 2 — Latar] *(bangga, megah)*
+### [Beat 2 — Latar] *(megah, penuh rasa ingin tahu)*
 <Teks VO bersih>
 
-### [Beat 3 — Eskalasi] *(ritme sedikit naik, makin tegang)*
+### [Beat 3 — Eskalasi] *(ritme lincah, makin seru)*
 <Teks VO bersih> [jeda 0.5s]
 
-### [Beat 4 — Momen Gagal] *(cepat di puncak, lega sebentar, lalu jatuh)*
+### [Beat 4 — Momen Gagal] *(tegang, lega sekejap, lalu jatuh tegas)*
 <Teks VO bersih> [jeda 0.6s]
 
 ### [Beat 5 — Lelucon / Ironi] *(DATAR — biarkan hening dulu!)*
@@ -186,7 +186,7 @@ python scripts/stt.py voice/voice.wav voice/words.json id "<Nama Asing 1>, <Isti
 ### [Beat 6 — Penjelasan Analogi] *(santai, jelas, seperti bercerita ke teman)*
 <Teks VO bersih>
 
-### [Beat 7 — Akibat] *(sedikit sarkas/resmi)*
+### [Beat 7 — Akibat] *(sedikit sarkas/usil)*
 <Teks VO bersih>
 
 ### [Beat 8 — Penutup] *(hangat, senyum tipis di kalimat terakhir)*

@@ -53,6 +53,7 @@ export interface PersistedState {
     tone: string;
     folderBase: string;
     niche: string;
+    customNiche: string;
     ideaCount: number;
     draftText: string;
     voLocked: boolean;
@@ -114,6 +115,7 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
         tone: "Gaya Kapal Vasa (megah → tegang → deadpan ironis)",
         folderBase: DEFAULT_MUSIC_DIR,
         niche: "Sejarah & Kegagalan Teknik",
+        customNiche: "",
         ideaCount: 5,
         draftText: "",
         voLocked: false,

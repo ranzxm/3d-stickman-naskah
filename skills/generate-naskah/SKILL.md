@@ -1,124 +1,105 @@
 ---
 name: generate-naskah
 description: >-
-  Riset fakta bersumber dan tulis naskah cerita video kartun lengkap (SCRIPT.md + VO_SHEET.md)
-  yang dirancang khusus untuk skill 3d-stickman (gaya Kapal Vasa 1628: tokoh stickman 2D di
-  dunia 3D berwarna, Remotion + three.js). Gunakan skill ini setiap kali pengguna meminta
-  membuat, meng-generate, atau menulis naskah/skrip/VO untuk video 3D Stickman — baik format
-  9:16 (default, 60–120 detik) maupun 16:9 (YouTube, 3–10 menit multi-babak).
+  Riset fakta bersumber dan tulis naskah cerita video kartun sinematik lengkap (SCRIPT.md
+  Shot-by-Shot Director's Blueprint + VO_SHEET.md) yang dirancang khusus untuk skill 3d-stickman
+  (tokoh stickman 2D beragam di dunia 3D berwarna, Remotion + three.js). Gunakan skill ini setiap
+  kali pengguna meminta membuat, meng-generate, atau menulis naskah/skrip/VO untuk video 3D
+  Stickman — baik format 9:16 (default, 60–120 detik) maupun 16:9 (YouTube, 3–10 menit multi-babak).
 ---
 
-# Generate Naskah — 3D Stickman
+# Generate Naskah — 3D Stickman v2.0 (*Cinematic Spectacle*)
 
-Skill ini mengubah topik cerita (sejarah, sains, teknik, tokoh, atau kejadian nyata) menjadi
-paket naskah siap rekam dan siap produksi untuk skill **`3d-stickman`**:
+Skill ini mengubah topik cerita nyata (sejarah, sains, teknik, bisnis, olahraga, luar angkasa,
+Nusantara, kriminal unik, dll.) menjadi paket praproduksi **padat aksi, heboh, dan berkarakter
+beragam** yang siap masuk ke Gemini TTS / Google AI Studio dan skill **`3d-stickman`**:
 
-1. **`SCRIPT.md`** — Tabel fakta & sumber, blueprint set/tokoh/audio ramah mesin `3d-stickman`,
-   serta naskah 8-beat (atau multi-babak untuk video 3–10 menit) lengkap dengan kata pemicu,
-   ekspresi, kamera, dan SFX.
-2. **`VO_SHEET.md`** — Lembar baca bersih khusus pengisi suara (tanpa catatan teknis) plus
-   panduan pelafalan dan perintah `scripts/stt.py` siap salin.
+1. **`SCRIPT.md`** — Tabel fakta & sumber, blueprint skala dunia + desain karakter **anti-monoton**
+   (rambut, pakaian, kacamata, properti tangan berbeda), storyboard **Shot-by-Shot** (1 shot tiap
+   3–4,5 detik), dan **Kontrak Produksi** untuk agen `3d-stickman`.
+2. **`VO_SHEET.md`** — Lembar teks VO bersih ramah Gemini TTS & Google AI Studio (singkatan
+   dibaca kata ditulis *Title Case*), panduan pelafalan, dan perintah `scripts/stt.py`.
 
-Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**. Bahasa VO mengikuti permintaan
-pengguna (default Bahasa Indonesia).
+Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**.
 
 ## Langkah 1: Tentukan parameter & riset fakta (wajib)
 
-1. Tentukan parameter produksi dari permintaan pengguna (jangan tunda dengan pertanyaan dasar
-   bila sudah cukup jelas):
-   - **Format:** default **`9:16`** (Shorts/Reels/TikTok). Gunakan **`16:9`** hanya bila
-     pengguna menyebut "landscape", "YouTube", atau "16:9".
-   - **Durasi target:** default **90 detik** (~250–290 kata) untuk `9:16`; untuk `16:9` panjang
-     sesuaikan permintaan hingga **maksimal mutlak 10 menit** (18.000 frame @ 30 fps). Jika
-     materi pengguna melampaui 10 menit, tawarkan pemecahan menjadi beberapa episode.
-   - **Struktur:** `≤ 2 menit` → **1 babak** (8 beat penuh, ~15–25 shot). `3–10 menit` →
-     **3–6 babak** (`bab1.ts` .. `babN.ts`), masing-masing membawa mini-hook dan jembatan ke
-     babak berikutnya.
-2. **Riset fakta nyata dengan pencarian web** sebelum menulis satu baris naskah pun:
+1. Parameter default (jangan bertele-tele menanya hal dasar bila sudah jelas):
+   - **Format:** default **`9:16`** (Shorts/Reels/TikTok). Gunakan **`16:9`** hanya bila pengguna
+     meminta "landscape", "YouTube", atau "16:9".
+   - **Durasi target:** default **90 detik** (~250–280 kata) untuk `9:16`; untuk `16:9` panjang
+     hingga **maksimal mutlak 10 menit** (18.000 frame @ 30 fps). Jika materi melebihi 10 menit,
+     tawarkan pemecahan menjadi beberapa episode.
+   - **Struktur:** `≤ 2 menit` → **1 babak** (8 beat, **18–25 shot**). `3–10 menit` → **3–6 babak**
+     (`bab1.ts` .. `babN.ts`, 45–150 shot).
+2. **Riset fakta nyata dengan pencarian web** sebelum menulis:
    - Kumpulkan tahun, lokasi, tokoh kunci, angka konkret yang bisa divisualkan, kronologi
-     eskalasi, akar sebab teknis/fisika, serta akibat sejarahnya.
-   - Cari minimal **1–2 fakta ironis atau lucu yang benar-benar terjadi** untuk Beat 5
-     (*Lelucon datar ganda / Ironi fakta*). **Dilarang keras mengarang fakta lucu.**
-   - Catat sumber terverifikasi (nama lembaga/buku/artikel + URL atau rujukan jelas) untuk
-     setiap klaim di Tabel Fakta paling atas `SCRIPT.md`.
+     eskalasi, akar sebab teknis/fisika, akibat sejarah, dan minimal **1–2 fakta ironis/lucu
+     nyata** untuk Beat 5. **Dilarang keras mengarang fakta lucu.**
+   - Catat sumber terverifikasi untuk setiap klaim di Tabel Fakta paling atas `SCRIPT.md`.
 
-## Langkah 2: Rancang blueprint ramah mesin `3d-stickman`
+## Langkah 2: Rancang Blueprint Sinematik & Karakter Anti-Monoton
 
-Baca [katalog-mesin.md](./references/katalog-mesin.md) agar naskah tidak meminta hal yang
-berlawanan dengan mesin Remotion + Three.js di `3d-stickman`:
+Baca [katalog-mesin.md](./references/katalog-mesin.md) — **JANGAN** membuat naskah yang datar,
+sepi, atau terjebak di ruangan indoor statis!
 
-- **Set & Properti Prosedural:** Rancang maksimal **1–3 set 3D utama yang dipakai ulang** dan
-  **1–2 properti hero prosedural** (kapal, jembatan, menara, kereta, pesawat, bendungan,
-  roket, mesin, gedung) yang bentuknya kuat secara geometris.
-- **Analogi Sehari-hari (Beat 6):** Terjemahkan 1 konsep sebab-akibat/fisika inti ke adegan
-  mainan atau benda rumah tangga sederhana (seperti anak dengan bak air & 2 perahu mainan di
-  *Kapal Vasa*) yang tetap mudah terbaca di format target (`9:16` atau `16:9`).
-- **Tokoh Stickman (`toon.ts`):** Pilih maksimal 3–5 tokoh utama + kerumunan dengan pembeda
-  visual instan (`build`: `adult`/`stout`/`kid`, topi native: `crown`, `brim`, `beanie`,
-  `cap`, `tophat`, `bonnet`, `shako`, `shako_tall`, `hair`, warna jas hangat/jenuh).
-- **Cahaya & Audio:** Rencanakan variasi `day` ↔ `golden` antar-babak/adegan, 1 tema musik
-  orisinal 8 birama + variasi emosi, palet SFX dari `sfx_gen.py`, dan minimal satu momen
-  **`HENING 1.2s`** untuk punchline datar.
+- **Skala Dunia & Aturan Anti-Indoor Statis:** Rancang minimal **1–2 set outdoor berskala besar**
+  (langit luas, awan, kota/pelabuhan/laut/gunung, *Aerial Crane Sweep*, *Grand Crane Pull-Out*),
+  staging **3-lapis** (*Foreground parallax* + Hero + Background), serta **kerumunan 30–100
+  stickman** di momen ramai.
+- **Properti Hero Kinetik & `InstancedMesh`:** Properti hero wajib punya **3–5 bagian bergerak**
+  di `pose(state)` (terbuka, miring, berbelok, meledak, runtuh, terbakar, tenggelam), ditambah
+  objek massal (`InstancedMesh`: puluhan bom/meriam/pekerja/kendaraan/puing) untuk momen "WAH".
+- **Desain Karakter Anti-Monoton (WAJIB!):**
+  - Setiap tokoh utama harus punya **siluet kepala/rambut berbeda** (pakai resep `[ext: hatOn]`:
+    `hair_spiky`, `hair_curly`, `hair_bun`, `hair_ponytail`, `hair_bald_tuft`, `hijab`, `hardhat`,
+    `pilot_goggles`, `fedora`, dll.), **potongan & warna baju kontras berbeda** (`lab_coat`,
+    `suit_tie`, `overalls`, `apron`, `uniform_medals`, `hoodie`, `cape`, dll.), **aksesoris wajah/
+    tangan** (`glasses_round`, `glasses_square`, `sunglasses`, `monocle`, `blueprint`, `megaphone`,
+    `gavel`, `wrench`, `coffee_mug`, dll.), serta variasi `build` & `scale` (`0.86–1.14`).
+  - Kerumunan wajib memakai **6–10 variasi warna outfit**, **3–4 gaya rambut/topi berbeda**,
+    campuran `SKINS`, dan variasi tinggi (dilarang kloning!).
+- **Kombo Efek 2D Kustom (`cast.ts`):** Rancang **4–8 efek `fx*` kustom** (`fxExplosion`,
+  `fxDebris`, `fxSpeedLines`, `fxPaperFly`, `fxHatFly`, `fxSweat`, `fxMoneyRain`, `fxConfetti`,
+  `fxSmoke`, `fxWind`, dll.) yang dipadukan dengan **`KICKS`** dan **`roll ±0.04`**.
 
-## Langkah 3: Tulis `SCRIPT.md` dan `VO_SHEET.md`
+## Langkah 3: Tulis `SCRIPT.md` (Shot-by-Shot) & `VO_SHEET.md`
 
 Baca [formula-cerita.md](./references/formula-cerita.md) dan
-[template-script.md](./references/template-script.md), lalu tulis kedua berkas ke folder
-proyek film (gunakan folder yang diminta pengguna, atau buat folder baru di
-`C:\Users\<user>\Music\<slug-film>\` bila belum ditentukan).
+[template-script.md](./references/template-script.md), lalu tulis kedua berkas ke folder proyek
+pengguna (atau buat folder baru di `C:\Users\<user>\Music\<slug-film>\` / folder yang diminta).
 
-Terapkan aturan penulisan berikut tanpa kompromi:
-
-1. **Formula 8-Beat utuh:** Hook → Latar → Eskalasi (3–4 tangga) → Momen Gagal/Patah →
-   Lelucon Datar/Ironi → Penjelasan Analogi → Akibat → Penutup (Callback/Twist).
-2. **Kecepatan & ritme VO:** Hitung pada **2,5–3,7 kata/detik** (target ideal **3,0 kata/detik**
-   ditambah jeda `[jeda Xs]`). Kalimat pendek, enak diucapkan lantang dalam satu tarikan napas.
-3. **Show, don't tell:** Jangan mendeskripsikan di VO apa yang sudah jelas terlihat di gambar.
-   VO membawa konteks, angka, ironi, dan ritme; gambar membawa aksi, ekspresi, dan komedi fisik.
-4. **Tanpa teks/caption/label di layar** kecuali pengguna memintanya secara eksplisit.
-5. **Tandai kata pemicu (`**kata**`)** di dalam blok VO (`> ...`) pada momen cut kamera,
-   perubahan ekspresi `cue()`, `KICKS` benturan, atau aksen SFX — karena di `3d-stickman`
-   reaksi visual jatuh **0–3 frame sebelum kata tersebut**.
-6. **Tandai transisi kunci:** `FLASH_AT` (kilat putih 4 frame tepat setelah kalimat Hook),
-   `XFADE` (10–12 frame saat pindah lokasi/era), dan `HENING 1–1.5s` pada punchline datar.
-7. **Framing sadar format:** Untuk `9:16`, susun subjek bertumpuk vertikal (tokoh + benda di
-   atas/bawah) dan hindari staging melebar kiri-kanan yang rawan terpotong.
-8. **Tulis `VO_SHEET.md`** berisi teks VO bersih siap TTS/rekam (salinan 1:1 kata per kata dari
-   blok VO di `SCRIPT.md`, hanya menyisakan tanda jeda & penekanan baca; tulis singkatan yang
-   dibaca sebagai kata dalam *Title Case* seperti `Orcon` agar Gemini TTS tidak mengejanya per
-   huruf), panduan pelafalan nama/istilah asing, dan perintah `scripts/stt.py` siap salin.
+Pastikan semua aturan terpenuhi:
+1. **8-Beat utuh + Storyboard Shot-by-Shot:** Rinci **tiap shot secara bernomor (`Shot 1`,
+   `Shot 2`, ..., minimal `ceil(durasi / 5)` shot — mis. 90 dtk wajib ≥ 18 shot!)** dengan gerak
+   kamera sinematik (*Worm's-Eye*, *Aerial Crane*, *Tracking Dolly*, *Flash-Forward*, *Punch Cut*,
+   *Grand Crane Pull-Out*), aksi fisik, kombo `fx*`, dan `KICKS` (minimal 3–8 titik untuk 90 dtk).
+2. **Show, don't tell & tanpa teks layar:** VO tidak mendeskripsikan ulang gambar; larang
+   instruksi teks/caption/label di layar kecuali diminta eksplisit.
+3. **Kata pemicu (`**kata**`) & jeda:** Tandai 1–3 kata pemicu per kalimat penting di blockquote
+   `> ...`, `FLASH_AT` tepat setelah Hook, `XFADE` di pindah tempat/era, dan **`[jeda 1.2s — HENING]`**
+   sebelum punchline Beat 5.
+4. **Sertakan `## 5. Kontrak Produksi untuk 3d-stickman`** di akhir `SCRIPT.md` yang mencantumkan
+   secara eksplisit ekstensi `toon.ts` (rambut/pakaian/aksesoris anti-monoton), efek `fx*` kustom
+   `cast.ts`, `pose(state)` hero, jumlah kerumunan, dan larangan membuat adegan ruangan polos.
+5. **Tulis `VO_SHEET.md`** bersih ramah Gemini TTS & Google AI Studio (singkatan yang dibaca
+   sebagai kata ditulis *Title Case* seperti `Orcon`, bukan `ORCON`), dilengkapi panduan pelafalan
+   dan perintah `scripts/stt.py`.
 
 ## Langkah 4: Validasi otomatis dengan `analyze_script.ts`
-
-Jalankan validator (memakai `bun`) pada `SCRIPT.md` yang baru dibuat:
 
 ```powershell
 bun "<folder-skill>/scripts/analyze_script.ts" "<path-ke-SCRIPT.md>"
 ```
 
-Periksa laporan validator:
-- Status harus **PASS** (0 error).
-- Jika ada **ERROR** (melebihi 10 menit / 18.000 frame, ada beat wajib yang terlewat, tabel
-  fakta kosong atau belum bersumber, atau ada instruksi teks/caption layar terlarang),
-  **perbaiki dulu `SCRIPT.md` dan `VO_SHEET.md`** lalu jalankan ulang validator sampai lolos.
-- Periksa juga warning (mis. Hook terlalu panjang > 35 kata, belum ada `FLASH_AT` atau
-  `HENING`, deviasi durasi > 25% dari target) dan rapikan bila perlu.
-- Pastikan string `"<nama sulit>"` untuk `scripts/stt.py` di `VO_SHEET.md` sudah memuat
-  semua nama asing/istilah teknis yang terdeteksi validator.
+- Status wajib **PASS** (0 error) dan **Skor Intensitas Visual & Karakter ≥ 75/100**!
+- Jika ada ERROR atau Skor Visual rendah (shot terlalu sedikit, `KICKS` kurang, variasi `fx*`
+  minim, karakter belum beragam, atau belum ada Kontrak Produksi), **perkaya `SCRIPT.md`** lalu
+  validasi ulang sampai hijau.
 
-## Langkah 5: Buka Studio GUI, minta persetujuan & Generate VO (Gemini TTS)
+## Langkah 5: Buka Studio GUI, minta persetujuan & siapkan VO
 
-- Jika tool MCP `open_studio` dari server plugin `3d-stickman-naskah` tersedia, panggil
-  `open_studio({ projectDir: "<folder-proyek>", tab: "editor", notice: "Naskah selesai & lolos QA — siap generate VO dengan Gemini TTS!" })`
-  agar pratinjau visual 8-beat, dashboard QA, dan panel **VO & Gemini TTS** langsung terbuka di side pane.
-- Laporkan secara ringkas dalam Bahasa Indonesia:
-  - Tautan file `SCRIPT.md` dan `VO_SHEET.md`.
-  - Ringkasan alur cerita (hook, analogi visual Beat 6, dan twist penutup).
-  - Ringkasan metrik dari `analyze_script.ts` (jumlah kata, estimasi durasi & frame 30 fps,
-    format, jumlah shot/babak, dan status QA).
-  - Perintah `scripts/stt.py` siap pakai.
-- Minta persetujuan pengguna atas naskah tersebut. Begitu disetujui (atau bila pengguna
-  meminta VO langsung digenerate):
-  - Jalankan tool MCP **`generate_vo_gemini`** (atau biarkan pengguna mengklik **"Generate `voice/voice.wav` Penuh"** di tab **VO & Gemini TTS** pada Studio GUI, setelah memilih suara seperti `Charon`/`Kore`/`Puck` dan model `gemini-3.8-flash-tts`), yang otomatis menulis `voice/voice.wav` lengkap dengan jeda presisi untuk `[jeda 1.2s — HENING]`.
-  - Atau jalankan CLI: `bun "<folder-skill>/scripts/generate_vo_gemini.ts" "<folder-proyek>" --voice Charon --model gemini-3.8-flash-tts`.
-  - Setelah `voice/voice.wav` jadi dan disetujui, proyek siap langsung masuk ke skill **`3d-stickman`**.
+- Panggil tool MCP `open_studio({ projectDir: "<folder-proyek>", tab: "editor", notice: "Naskah v2.0 siap & lolos Spectacle QA — lanjut ke tab VO & Gemini TTS atau Google AI Studio!" })` bila tersedia.
+- Laporkan ringkasan naskah, metrik durasi/frame, **Skor Visual & Karakter**, dan perintah `stt.py`.
+- Setelah pengguna setuju, bantu generate `voice/voice.wav` lewat **`generate_vo_gemini`** atau
+  arahkan pengguna memakai tombol **Salin Teks Siap AI Studio** di tab **VO & Gemini TTS**.
