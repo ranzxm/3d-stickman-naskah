@@ -210,7 +210,7 @@ let formSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let prompterRaf: number | null = null;
 let prompterLastTs = 0;
 
-const app = new App({ name: "3D Stickman Naskah Studio", version: "1.2.0" }, {});
+const app = new App({ name: "3D Stickman Naskah Studio", version: "2.0.1" }, {});
 
 const IS_STANDALONE_WEB = (() => {
   try {
@@ -643,7 +643,7 @@ async function generateFullVo() {
 
 async function sendPromptToChat(text: string, label = "Perintah dikirim ke chat Antigravity!") {
   if (!state.canMessage) {
-    await copyText(text, "Prompt disalin (tempel ke chat Antigravity)");
+    await copyText(text, "Prompt disalin! Tempel ke chat Antigravity / OpenCode.");
     return;
   }
   try {
@@ -720,14 +720,28 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
   const pctClass = pct > 100 ? "err" : pct > 85 ? "warn" : "";
   const maxBeatWords = Math.max(1, ...qa.beats.map((b) => b.words));
 
+  const hasVoice = Boolean(state.activeProject?.voiceInfo?.exists);
+  const voiceLockNote = hasVoice
+    ? `\nCATATAN PENTING: File voice/voice.wav sudah ada di proyek ini. Pertahankan teks VO kata per kata (Mode A / jangan ubah isi VO kecuali diminta), dan fokuskan upgrade pada arahan visual Shot-by-Shot, skala outdoor 3D, desain karakter anti-monoton, kombo fx*, KICKS, serta Kontrak Produksi 3d-stickman.`
+    : "";
+
   const fixPrompt = `Perbaiki masalah QA dan tingkatkan intensitas visual & variasi karakter (v2.0 Cinematic Spectacle) pada SCRIPT.md di folder "${state.activeProject?.dir ?? ""}" sesuai aturan 3d-stickman-naskah:\n${[
     ...qa.errors.map((e) => `- ERROR: ${e}`),
     ...qa.warnings.map((w) => `- WARNING: ${w}`),
-  ].join("\n")}\nPastikan SCRIPT.md berbentuk storyboard Shot-by-Shot (≥ ${qa.spectacle?.recommendedMinShots ?? 18} shot), punya panggung outdoor megah, desain karakter ANTI-MONOTON ([ext: hatOn/outfit/face/prop] berbeda tiap tokoh + kerumunan beragam), kombo efek fx* kustom, KICKS beruntun, dan "## 5. Kontrak Produksi untuk 3d-stickman". Validasi ulang dengan analyze_script.ts hingga Skor Visual ≥ 80/100 lalu panggil open_studio.`;
+  ].join("\n")}\nPastikan SCRIPT.md berbentuk storyboard Shot-by-Shot (≥ ${qa.spectacle?.recommendedMinShots ?? 18} shot), punya panggung outdoor megah, desain karakter ANTI-MONOTON ([ext: hatOn/outfit/face/prop] berbeda tiap tokoh + kerumunan beragam), kombo efek fx* kustom, KICKS beruntun, dan "## 5. Kontrak Produksi untuk 3d-stickman".${voiceLockNote}\nValidasi ulang dengan analyze_script.ts hingga Skor Visual ≥ 80/100 lalu panggil open_studio.`;
 
   const sp = qa.spectacle;
   const spBadge = sp ? (sp.grade === "SINEMATIK" ? "ok" : sp.grade === "CUKUP" ? "warn" : "err") : "info";
   const spFill = sp ? (sp.score >= 80 ? "" : sp.score >= 55 ? "warn" : "err") : "";
+  const isSpectacleUpgrade = Boolean(sp && sp.score < 80);
+  const needsUpgradeOrFix = qa.errors.length > 0 || qa.warnings.length > 0 || isSpectacleUpgrade;
+  const aiFixBtnLabel = state.canMessage
+    ? isSpectacleUpgrade
+      ? "⚡ Upgrade Visual & QA di Chat"
+      : "Minta AI Perbaiki QA"
+    : isSpectacleUpgrade
+    ? "⚡ Salin Prompt Upgrade Visual & QA"
+    : "📋 Salin Prompt Perbaikan QA";
 
   return `
     <div class="card">
@@ -738,12 +752,12 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
           <span class="muted">${qa.babakCount > 1 ? `${qa.babakCount} Babak` : "1 Babak"}</span>
         </div>
         <div class="actions">
-          <button class="btn btn-primary btn-sm" id="btn-go-tts">Generate VO (Gemini TTS) →</button>
           ${
-            ((qa.errors.length > 0 || qa.warnings.length > 0) || (sp && sp.score < 80)) && state.canMessage
-              ? `<button class="btn btn-sm" id="btn-ai-fix">${sp && sp.score < 80 ? "⚡ Upgrade Visual & QA di Chat" : "Minta AI Perbaiki QA"}</button>`
+            needsUpgradeOrFix
+              ? `<button class="btn btn-sm" id="btn-ai-fix" style="${isSpectacleUpgrade ? "border-color:var(--accent);color:var(--accent);" : ""}" title="${state.canMessage ? "Kirim perintah upgrade langsung ke chat aktif" : "Salin prompt upgrade untuk ditempel di chat Antigravity atau OpenCode"}">${aiFixBtnLabel}</button>`
               : ""
           }
+          <button class="btn btn-primary btn-sm" id="btn-go-tts">Generate VO (Gemini TTS) →</button>
           ${
             state.canAttachContext
               ? `<button class="btn btn-sm" id="btn-attach-ctx">Lampirkan ke Chat</button>`
