@@ -360,12 +360,12 @@ function evaluateSpectacle(content: string, durIdeal: number): SpectacleMetrics 
   const cinematicCues = cinematicChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
   const charChecks: Array<[string, RegExp]> = [
-    ["Rambut/Topi Kustom", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|fedora|mortarboard|peci|hatOn)\b/i],
-    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya)\b/i],
-    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|goatee|eyebrows_bushy|bandaid|kacamata)\b/i],
-    ["Properti Tangan Kustom", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|trophy|walkie_talkie|folder_red|remote)\b/i],
-    ["Variasi Scale/SKINS", /\b(scale|0\.\d{2}|1\.0[5-9]|1\.1\d|SKINS)\b/i],
-    ["Tag Ekstensi [ext:]", /\[ext:\s*(hatOn|outfit|face|prop)/i],
+    ["Rambut/Topi v2.0", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|headband|fedora|mortarboard|turban|peci|hatOn)\b/i],
+    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|vest|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya)\b/i],
+    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|beard|goatee|eyebrows_bushy|bushyBrows|bandaid|kacamata)\b/i],
+    ["Properti Tangan v2.0", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|flag|trophy|walkie_talkie|folder_red|remote|camera|torch|money)\b/i],
+    ["Variasi Scale/SKINS", /\b(scale|0\.\d{2}|1\.0[5-9]|1\.1\d|SKINS|diverseFolk)\b/i],
+    ["API v2.0 / Kontrak Karakter", /\b(diverseFolk|faceAcc|HatKind|OutfitStyle)\b|\[ext:\s*(hatOn|outfit|face|prop)|style:\s*`?[a-z_]+/i],
   ];
   const characterVarietyCues = charChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
@@ -484,7 +484,7 @@ export function analyzeMarkdown(
 
   const hasFlashAt = /\bFLASH_AT\b|kilat\s+putih/i.test(content);
   const hasHening = /\bHENING\b/i.test(content);
-  const hasGoldenLight = /\bgolden\b/i.test(content);
+  const hasGoldenLight = /\b(golden|overcast|night)\b/i.test(content);
   let noScreenText = true;
   const spectacle = evaluateSpectacle(content, durIdeal);
 
@@ -533,7 +533,7 @@ export function analyzeMarkdown(
         );
       }
       if (!hasGoldenLight) {
-        warnings.push("Video panjang disarankan memakai variasi cahaya `day` ↔ `golden` antar-babak.");
+        warnings.push("Video panjang disarankan memakai variasi cahaya `day` ↔ `golden` / `overcast` / `night` antar-babak.");
       }
     }
 
@@ -557,7 +557,7 @@ export function analyzeMarkdown(
     }
     if (spectacle.characterVarietyCues.length < 3) {
       warnings.push(
-        `Desain karakter belum beragam (terdeteksi ${spectacle.characterVarietyCues.length}/6 indikator). Tambahkan variasi rambut/topi [ext: hatOn], pakaian [ext: outfit], kacamata/aksesoris [ext: face/prop] agar tokoh tidak monoton.`
+        `Desain karakter belum beragam (terdeteksi ${spectacle.characterVarietyCues.length}/6 indikator). Gunakan fitur built-in toon.ts v2.0: variasi rambut/topi (HatKind), gaya pakaian (Outfit.style), kacamata/jenggot, properti tangan, dan diverseFolk() agar tokoh tidak monoton.`
       );
     }
     if (!spectacle.hasProductionContract) {

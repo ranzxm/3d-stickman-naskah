@@ -21,6 +21,8 @@ stickman seragam!
 | :--- | :--- | :--- |
 | **`day`** | Langit biru cerah (`#3373cc` → `#b8d0ec`), matahari hangat (`az 128`, `el 42`), bayangan biru-ungu, awan 3D, kabut atmosfer. | Hook megah, outdoor/kota/laut, eskalasi siang hari, analogi mainan, ending cerah. |
 | **`golden`** | Matahari rendah (`el 7–16`), cahaya oranye emas, bayangan violet, piringan matahari + bloom emissive, rim emas di tokoh. | Sidang/akibat, ketegangan sore, misi rahasia, refleksi sejarah, variasi antar-babak. |
+| **`overcast`** | Langit abu-biru mendung (`#657792` → `#c4cddb`), cahaya difus lembut (`term: 0.36`), bayangan lembut, air biru-slate. | Badai, ketegangan pra-bencana, adegan industri/cuaca suram, kontras sebelum klimaks. |
+| **`night`** | Langit biru dongker dalam (`#0b142d` → `#273a66`), cahaya bulan dingin (`az 136`, `el 34`), piringan bulan + halo, bloom emissive menonjol. | Misi malam, eksperimen rahasia, peluncuran/antariksa, pencurian, panggung sorot dramatis. |
 
 ### Aturan Staging 3-Lapis (Wajib untuk Visual "Wah"!)
 Jangan biarkan shot terlihat seperti ruangan kotak kosong! Di tiap shot penting, susun **3 kedalaman**:
@@ -52,65 +54,58 @@ Target kepadatan ala *Kapal Vasa* (90 detik = 21 shot + 29 perpindahan kamera + 
 
 ---
 
-## 4. Sistem Karakter Anti-Monoton (`toon.ts` + Ekstensi Wajib!)
+## 4. Sistem Karakter Anti-Monoton (`toon.ts` v2.0 — 100% Built-In!)
 
-**JANGAN** bikin semua tokoh memakai jas polos dan topi yang sama! `toon.ts` menggambar tokoh
-secara prosedural memakai `Pen` API (`hatOn`, `faceFront`, `bodyFront` dengan `p.clip(tp)`),
-sehingga menambahkan cabang gaya rambut, pakaian, dan aksesoris baru hanya butuh 5–12 baris
-Canvas2D per item!
+**JANGAN** bikin semua tokoh memakai jas polos dan topi yang sama! Pada repo pendamping
+**`ranzxm/3d-stickman` v2.0**, seluruh gaya rambut, tutup kepala, pakaian, aksesoris wajah,
+properti tangan, dan generator kerumunan di bawah ini sudah **built-in siap pakai** di `toon.ts`
+(tergambar otomatis di tampilan depan `bodyFront` maupun samping `bodySide`!).
 
 ### A. Proporsi & Warna Kulit (Wajib Bervariasi!)
 - **`Build`:** `adult` (standar), `stout` (gempal/berwibawa), `kid` (anak).
 - **`scale` (variasi tinggi di `person()`):** `0.86–0.94` (mungil/pendek), `1.0` (standar),
   `1.06–1.14` (jangkung/tinggi besar).
-- **`SKINS`:** variasi 4+ warna kulit (`#ffe2c2`, `#f5c9a0`, `#ecd0b6`, `#c99067`, `#9c6b49`).
+- **`SKINS` (6 warna kulit built-in):** `#ffe2c2`, `#f5c9a0`, `#ecd0b6`, `#c99067`, `#9c6b49`, `#744b32`.
 
-### B. Rambut & Tutup Kepala — Native + Resep Kustom `hatOn` (`toon.ts`)
-- **Native siap pakai:** `crown`, `brim` (+ `feather`), `beanie`, `cap`, `tophat`, `bonnet`,
-  `shako`, `shako_tall`, `hair`.
-- **Resep Kustom `hatOn` (tandai `[ext: hatOn]` di `SCRIPT.md` agar `3d-stickman` menggambarnya!):**
-  - **Gaya Rambut:** `hair_spiky` (rambut jabrik/enerjik), `hair_curly` (keriting/kribo),
-    `hair_bun` (cepol rapi), `hair_ponytail` (kuncir kuda), `hair_bob` (rambut bob sebahu),
-    `hair_bald_tuft` (botak tengah + rambut samping ala ilmuwan tua), `hair_pompadour` (jambul
-    klasik/1950an), `hair_messy` (rambut acak-acakan ala penemu gila).
-  - **Tutup Kepala Modern/Profesi:** `hijab` (kerudung rapi), `hardhat` (helm proyek kuning),
-    `pilot_goggles` (helm kulit + kacamata penerbang), `astronaut_helmet` (helm kaca bulat),
-    `chef_hat` (topi koki tinggi), `beret` (topi baret seniman/militer), `headphones` (headset
-    operator/gamer), `headband` (ikat kepala olahraga/pekerja), `fedora` (topi detektif/1940an),
-    `mortarboard` (topi toga akademisi), `turban` / `peci` (khas Nusantara/historis).
+### B. 29 Rambut & Tutup Kepala Built-In (`Outfit.hat` · `HatKind`)
+- **Klasik (9):** `crown`, `brim` (+ `feather`), `beanie`, `cap`, `tophat`, `bonnet`, `shako`, `shako_tall`, `hair`.
+- **Gaya Rambut v2.0 Built-In (8):** `hair_spiky` (rambut jabrik/enerjik), `hair_curly` (keriting/kribo),
+  `hair_bun` (cepol rapi), `hair_ponytail` (kuncir kuda), `hair_bob` (rambut bob sebahu),
+  `hair_bald_tuft` (botak tengah + rambut samping ala ilmuwan tua), `hair_pompadour` (jambul
+  klasik/1950an), `hair_messy` (rambut acak-acakan ala penemu gila).
+- **Tutup Kepala Modern/Profesi/Budaya v2.0 Built-In (12):** `hijab` (kerudung rapi), `hardhat`
+  (helm proyek kuning), `pilot_goggles` (helm kulit + kacamata penerbang), `astronaut_helmet`
+  (helm kaca bulat + kilau visor), `chef_hat` (topi koki tinggi), `beret` (topi baret),
+  `headphones` (headset operator/gamer), `headband` (ikat kepala + pita belakang), `fedora`
+  (topi detektif/1940an), `mortarboard` (topi toga akademisi + rumbai), `turban`, `peci`.
 
-### C. Pakaian & Pola Badan — Native + Resep Kustom `p.clip(tp)` (`toon.ts`)
-- **Native:** `jacket`, `pants`, `boots`, `dress`, `belt`, `buttons`, `sash`, `sword`, `rifle`.
-- **Resep Kustom `bodyFront` (tandai `[ext: outfit]` di `SCRIPT.md`!):**
+### C. 13 Gaya Pakaian Built-In (`Outfit.style` · `OutfitStyle` + `cape`, `accent`, `shirt`)
+- **Dasar:** `jacket`, `pants`, `boots`, `dress`, `belt`, `buttons`, `sash`, `sword`, `rifle`.
+- **Gaya Pakaian v2.0 Built-In (`o.style`):**
   - `lab_coat` (jas lab putih terbuka + dasi/kemeja dalam + saku pena),
   - `suit_tie` / `bowtie` (setelan jas + kerah V + dasi panjang atau dasi kupu-kupu),
-  - `vest` (rompi kontras + lengan kemeja putih),
+  - `vest` (rompi kontras + kemeja dalam),
   - `overalls` (baju terusan mekanik/petani dengan tali & kancing kuningan),
   - `apron` (celemek koki/tukang/pekerja pabrik),
   - `uniform_medals` (seragam perwira + barisan pita medali warna-warni & epolete bahu),
-  - `hoodie` (jaket bertudung + tali leher),
+  - `hoodie` (jaket bertudung + tali leher & saku depan),
   - `striped_shirt` (kaus garis-garis pelaut/kasual),
-  - `suspenders` (bretel Y di atas kemeja),
-  - `cape` (jubah belakang berkibar untuk raja/pahlawan/komandan),
-  - `sarung_batik` / `kebaya` (corak garis/geometris hangat khas Nusantara).
+  - `suspenders` (bretel vertikal + gesper kuningan),
+  - `cape` (atau `o.cape: "#hex"` — jubah belakang berkibar),
+  - `sarung_batik` / `kebaya` (selempang batik geometris & kebaya kutubaru khas Nusantara).
 - **Aturan Warna Anti-Monoton:** Setiap tokoh utama dalam 1 adegan **WAJIB memakai warna
   dominan kontras berbeda** (jangan dua tokoh utama sama-sama pakai jas biru tua/cokelat!).
   Gunakan warna hangat & jenuh (`#c4482c`, `#2f4f9a`, `#e8bc4c`, `#2e7d5b`, `#d97724`, `#7b4fa3`,
   `#e8e2d5` jas lab, `#a63a50`).
 
-### D. Aksesoris Wajah & Properti Tangan — Pembeda Instan!
-- **Wajah (`faceFront` — tandai `[ext: face]` bila kustom):**
-  - Native: `moustache`, `beard`.
-  - Kustom: `glasses_round` (kacamata bulat ilmuwan), `glasses_square` (kacamata kotak eksekutif),
-    `sunglasses` (kacamata hitam keren), `monocle` (monokel bangsawan), `goatee` (janggut runcing),
-    `eyebrows_bushy` (alis tebal khas kakek/jenderal), `bandaid` (plester luka komik).
-- **Properti Tangan (`prop` di `bodyFront` — tandai `[ext: prop]` bila kustom):**
-  - Native: `icecream`, `shako`, `["hammer", k]`.
-  - Kustom: `clipboard` (papan catatan + kertas), `blueprint` (gulungan cetak biru),
-    `megaphone` (toa/pengeras suara), `wrench` (kunci pas), `magnifying_glass` (kaca pembesar),
-    `briefcase` (koper kulit), `gavel` (palu sidang), `coffee_mug` (gelas kopi berasap),
-    `telescope` (teropong), `flag` (bendera berkibar), `trophy` (piala emas), `walkie_talkie`,
-    `folder_red` (map rahasia merah), `remote` (tombol merah pemicu!).
+### D. 8 Aksesoris Wajah & 20 Properti Tangan Built-In!
+- **Wajah (`Outfit.glasses`, `faceAcc`, `moustache`, `beard`, `goatee`, `bushyBrows`, `bandaid`):**
+  `moustache`, `beard` (tergambar penuh depan & samping!), `goatee`, `eyebrows_bushy`,
+  `glasses_round`, `glasses_square`, `sunglasses`, `monocle`, `bandaid`.
+- **20 Properti Tangan Built-In (`FrontOpts.prop`):**
+  `icecream`, `shako`, `["hammer", k]`, `clipboard`, `blueprint`, `megaphone`, `wrench`,
+  `magnifying_glass`, `briefcase`, `gavel`, `["gavel", k]`, `coffee_mug`, `telescope`, `flag`,
+  `trophy`, `walkie_talkie`, `folder_red`, `remote`, `camera`, `torch`, `money`.
 
 ### E. 14 Ekspresi Wajah (`Expr`) & 6 Gestur (`arms`)
 - **Ekspresi:** `neutral`, `stern`, `grin`, `laugh`, `whistle`, `nervous`, `shock`, `relief`,
@@ -119,33 +114,33 @@ Canvas2D per item!
   `swing`, `push`).
 - **Gestur (`arms`):** `up`, `cheer`, `point`, `shrug`, `fist`, `hold`.
 
-### F. Aturan Kerumunan Anti-Kloning (`Crowd Diversity`)
-Jika sebuah shot memakai kerumunan (`20–100` stickman), **DILARANG** memakai satu outfit sama:
-- Minimal **6–10 palet warna jaket/gaun berbeda**,
-- Minimal **3–4 jenis rambut/topi berbeda** (campuran pria, wanita, anak `scale 0.72`),
-- Variasi tinggi (`scale 0.88–1.08`), warna kulit `SKINS`, dan sebagian berkacamata/kumis,
+### F. Aturan Kerumunan Anti-Kloning (`diverseFolk(v, era)`)
+Jika sebuah shot memakai kerumunan (`20–100` stickman), **DILARANG** memakai satu outfit sama —
+gunakan helper built-in **`diverseFolk(v, era)`** (`era`: `"modern" | "historic" | "worker" | "scientist" | "nusantara"`):
+- Otomatis menghasilkan **10 palet warna jaket/gaun jenuh berbeda**,
+- Beragam rambut/topi & gaya pakaian + **6 warna kulit `SKINS`**,
+- Variasi tinggi (`scale 0.72–1.08`), sebagian berkacamata/kumis/jenggot,
 - Koreografi serentak bereaksi ke peristiwa: melompat `cheer`, mundur `shock`, tangan ke atas `up`,
   atau berlari massal (`march`/`fall`)!
 
 ---
 
-## 5. Efek 2D Native & Resep Custom High-Impact (`toon.ts` & `cast.ts`)
+## 5. 34 Efek 2D Built-In High-Impact (`toon.ts` v2.0)
 
-- **Native `toon.ts`:** `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`,
-  `fxNote`, `fxCloud`, `fxSign`, `fxPlank`, `fxDrum`.
-- **Resep Custom High-Impact `cast.ts` (`Pen` API — wajib rancang 4–8 per film!):**
-  - **Benturan & Ledakan:** `fxExplosion` (awan api oranye-kuning + cincin ledakan), `fxShockwave`
-    (gelombang kejut melebar cepat), `fxDebris` (serpihan kayu/logam/bata melayang berputar),
-    `fxFire` (lidah api kartun berkedip), `fxSmoke` (gumpalan asap tebal membesar & memudar),
-    `fxGlassShatter` (pecahan kaca berkilau).
-  - **Kecepatan & Fisika:** `fxSpeedLines` (garis kecepatan komik/anime di tepi aksi!), `fxWind`
-    (garis angin melengkung menyapu layar), `fxTrail` (jejak roket/peluru/pesawat), `fxPour`
-    (semprotan air deras), `fxBubbles` (gelembung air naik), `fxLightning` (kilat/percikan listrik).
-  - **Komedi & Slapstick:** `fxHatFly` (topi/helm terpental ke udara!), `fxPaperFly` (kertas/map
-    berhamburan ke langit!), `fxFeathers` (bulu beterbangan!), `fxMoneyRain` (uang/koin jatuh
-    bertaburan!), `fxSweat` (tetesan keringat dingin komik di dekat kepala!), `fxConfetti`
-    (konfeti perayaan), `fxRadarWave` (gelombang radar/sinyal memancar), `fxQuestionMark` /
-    `fxExclamation` (tanda `?` / `!` kartun kecil di atas kepala saat kaget/bingung).
+Semua fungsi `fx*` di bawah ini sudah **built-in di `toon.ts` v2.0** (tinggal import langsung di `cast.ts` — wajib padukan 4–8 efek per film!):
+- **Klasik:** `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxNote`, `fxCloud`, `fxSign`, `fxPlank`, `fxDrum`.
+- **Benturan & Ledakan (Built-In v2.0):** `fxExplosion` (awan api oranye-kuning + cincin asap), `fxShockwave`
+  (gelombang kejut melebar cepat), `fxDebris` (serpihan kayu/logam/bata melayang berputar),
+  `fxFire` (lidah api kartun berkedip), `fxSmoke` (gumpalan asap tebal membesar & memudar),
+  `fxGlassShatter` (pecahan kaca berkilau).
+- **Kecepatan & Fisika (Built-In v2.0):** `fxSpeedLines` (garis kecepatan komik/anime di tepi aksi!), `fxWind`
+  (garis angin melengkung menyapu layar), `fxTrail` (jejak roket/peluru/pesawat), `fxPour`
+  (semprotan air deras), `fxBubbles` (gelembung air naik), `fxLightning` (kilat/percikan listrik).
+- **Komedi & Slapstick (Built-In v2.0):** `fxHatFly` (topi/helm terpental ke udara!), `fxPaperFly` (kertas/map
+  berhamburan ke langit!), `fxFeathers` (bulu beterbangan!), `fxMoneyRain` (uang/koin jatuh
+  bertaburan!), `fxSweat` (tetesan keringat dingin komik di dekat kepala!), `fxConfetti`
+  (konfeti perayaan), `fxRadarWave` (gelombang radar/sinyal memancar), `fxExclaim` (`"!"` / `"?"` / `"!?"`,
+  plus alias `fxExclamation` & `fxQuestionMark`).
 
 ---
 

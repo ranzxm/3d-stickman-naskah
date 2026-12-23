@@ -1,6 +1,10 @@
 # 3D Stickman Naskah (`3d-stickman-naskah`)
 
-Plugin Antigravity khusus untuk meriset, merancang, menulis, dan mengaudit naskah cerita video kartun yang siap langsung masuk ke alur produksi skill **`3d-stickman`** (gaya film *Kapal Vasa 1628* — tokoh stickman 2D berkepala kacang di dunia 3D berwarna, Remotion + Three.js).
+Plugin Antigravity khusus **Praproduksi** untuk meriset, merancang, menulis, dan mengaudit naskah cerita video kartun yang 100% sinkron dengan repo produksi pendamping **[`ranzxm/3d-stickman` v2.0](https://github.com/ranzxm/3d-stickman)** (gaya film *Kapal Vasa 1628* — tokoh stickman 2D berkepala kacang di dunia 3D berwarna, Remotion + Three.js).
+
+> **Arsitektur 2 Repo Terpisah & Sinkron:**
+> - **`ranzxm/3d-stickman-naskah`** *(repo ini)* — Praproduksi: riset ide 18 niche, `SCRIPT.md` v2.0, `VO_SHEET.md`, Studio GUI, & Gemini TTS (ringan, hanya butuh Bun).
+> - **[`ranzxm/3d-stickman`](https://github.com/ranzxm/3d-stickman)** — Produksi & Render 3D: mesin Three.js + Remotion + `toon.ts` v2.0 (29 rambut/topi, 13 gaya pakaian, 20 properti tangan, `diverseFolk()`, 34 `fx*`, & 4 preset cahaya `day`/`golden`/`overcast`/`night`).
 
 ## Apa yang Tersedia di Plugin Ini?
 

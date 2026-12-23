@@ -56,10 +56,10 @@ Audit 12 aspek berikut:
    ada *Worm's-Eye*, *Aerial Crane*, *Tracking Dolly*, *FOREGROUND*, dan *Grand Crane Pull-Out*.
 9. **Anti-Indoor Statis:** ada adegan outdoor luas (langit + awan + horizon/air/kota) dan
    kerumunan ramai bila cocok cerita.
-10. **Desain Karakter Anti-Monoton:** setiap tokoh utama beda rambut/topi (`[ext: hatOn]`),
-    warna & potongan baju (`[ext: outfit]`), aksesoris wajah/tangan (`[ext: face]`/`[ext: prop]`),
-    dan kerumunan punya 6–10 variasi outfit + 3–4 gaya rambut/topi.
-11. **Kombo Efek 2D Kustom (`cast.ts`):** minimal 4–6 efek `fx*` unik dan relevan cerita.
+10. **Desain Karakter Anti-Monoton (`toon.ts` v2.0 Built-In):** setiap tokoh utama beda rambut/topi (`Outfit.hat`),
+    warna & potongan baju (`Outfit.style` + `cape`), aksesoris wajah/tangan (`glasses`/`beard`/`prop`),
+    dan kerumunan memakai `diverseFolk(v, era)`.
+11. **Kombo Efek 2D Built-In (`toon.ts` v2.0):** minimal 4–6 efek `fx*` unik dan relevan cerita + variasi cahaya `day`/`golden`/`overcast`/`night`.
 12. **Kontrak Produksi `3d-stickman`:** bagian `## 5` tertulis tegas agar agen render tidak
     menyederhanakan visual saat menulis kode.
 

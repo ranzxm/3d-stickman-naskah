@@ -48,17 +48,17 @@ Ikuti struktur markdown ini agar:
 - **Skala Massal (`InstancedMesh`):** <objek berjumlah banyak mis. 30+ pekerja/tentara/bom/meriam/puing/kendaraan bergerak serentak>.
 - **Properti Analogi (Beat 6):** <benda rumah tangga/mainan yang punya gerakan fisik jelas & lucu>.
 
-### C. Daftar Tokoh & Variasi Visual (Anti-Monoton — Wajib Beda Siluet!)
-| Tokoh | Build & Scale | Rambut / Tutup Kepala (`hatOn`) | Pakaian & Warna Kontras (`bodyFront`) | Aksesoris Wajah & Tangan |
+### C. Daftar Tokoh & Variasi Visual (Anti-Monoton — Built-In `toon.ts` v2.0!)
+| Tokoh | Build & Scale | Rambut / Tutup Kepala (`Outfit.hat`) | Pakaian & Warna Kontras (`Outfit.style`) | Aksesoris Wajah & Properti Tangan (`prop`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `<Tokoh 1>` | `adult` · `1.04` | `hair_messy` `[ext: hatOn]` cokelat tua | `lab_coat` `[ext: outfit]` putih `#ece6da` + dasi merah `#c4482c` | `glasses_round` `[ext: face]`, pegang `blueprint` `[ext: prop]` |
-| `<Tokoh 2>` | `stout` · `1.08` | `tophat` / `fedora` gelap + `eyebrows_bushy` | `suit_tie` biru tua `#2f4f9a` + rompi emas `#e8bc4c` | `moustache` tebal, `monocle`, pegang `gavel` / `folder_red` |
-| `<Tokoh 3>` | `adult` · `0.95` | `hair_bun` / `hardhat` kuning `[ext: hatOn]` | `overalls` / `apron` terakota `#d97724` + kemeja krem | `glasses_square`, pegang `wrench` / `megaphone` |
-| `<Anak Analogi>` | `kid` · `0.76` | `cap` merah `#e2453c` + `hair_spiky` | `hoodie` / jaket oranye cerah `#f08a2c` + celana biru | `bandaid` pipi, pegang properti analogi |
-| `<Kerumunan (50+ orang)>` | campuran `adult`/`stout`/`kid` (`0.72–1.08`) | 4+ gaya acak: `hair_bob`, `hair_curly`, `cap`, `beanie`, `bonnet`, `hijab`, `brim` | 8 warna jaket/gaun jenuh berbeda + variasi `SKINS` 4 warna | 25% berkacamata/kumis, sebagian bawa `flag` / melambai |
+| `<Tokoh 1>` | `adult` · `1.04` | `hair_messy` cokelat tua | `style: lab_coat` putih `#ece6da` + `accent` dasi merah `#c4482c` | `glasses_round`, pegang `blueprint` |
+| `<Tokoh 2>` | `stout` · `1.08` | `tophat` / `fedora` gelap | `style: suit_tie` biru tua `#2f4f9a` + `accent` emas `#e8bc4c` | `moustache` + `eyebrows_bushy` + `monocle`, pegang `gavel` / `folder_red` |
+| `<Tokoh 3>` | `adult` · `0.95` | `hair_bun` / `hardhat` kuning | `style: overalls` / `apron` terakota `#d97724` + kemeja krem | `glasses_square`, pegang `wrench` / `megaphone` |
+| `<Anak Analogi>` | `kid` · `0.76` | `cap` merah `#e2453c` / `hair_spiky` | `style: hoodie` oranye cerah `#f08a2c` + celana biru | `bandaid` pipi, pegang properti analogi |
+| `<Kerumunan (50+ orang)>` | `diverseFolk(v, era)` (`0.72–1.08`) | Otomatis 6–12 gaya acak (`hair_bob`, `hair_curly`, `cap`, `beanie`, `hijab`, `fedora`, dll.) | 10 warna jaket/gaun jenuh berbeda + 6 warna kulit `SKINS` | ~25% berkacamata/kumis/jenggot, sebagian bawa `flag` / melambai |
 
-### D. Katalog Efek 2D Kustom (`cast.ts` `Pen` API) & Audio Multi-Layer
-- **Efek Kustom Wajib Digambar:** `fxSmoke`, `fxSpeedLines`, `fxExplosion`, `fxDebris`, `fxPaperFly`, `fxSweat`, `fxHatFly`, `fxConfetti` *(sesuaikan cerita — minimal 4–6 efek kustom!)*.
+### D. Katalog Efek 2D Built-In (`toon.ts` v2.0) & Audio Multi-Layer
+- **Efek `fx*` Dipakai (Built-In `toon.ts` v2.0):** `fxSmoke`, `fxSpeedLines`, `fxExplosion`, `fxDebris`, `fxPaperFly`, `fxSweat`, `fxHatFly`, `fxConfetti`, `fxExclaim` *(sesuaikan cerita — minimal 4–6 efek!)*.
 - **Tema Musik Utama (8 birama):** <tangga nada, BPM, instrumen `instruments.py`>.
 - **Multi-Layer SFX (`sfx_gen.py`):** <lapisan benturan + ambient + reaksi kerumunan `crowd`/`gasp`/`whoa`/`cheer` + **`HENING 1.2s`** total di Beat 5>.
 
@@ -135,10 +135,10 @@ Ikuti struktur markdown ini agar:
 
 Bagian ini menjadi checklist wajib bagi agen `3d-stickman` saat menulis `toon.ts`, `cast.ts`, `world.ts`, `story.ts`, dan `film_audio.py`:
 
-- **Ekstensi `toon.ts` (Anti-Monoton):** Implementasikan cabang baru di `hatOn` (`<daftar hat/hair kustom>`), `faceFront` (`<kacamata/alis>`), `bodyFront` `p.clip(tp)` (`<lab_coat/suit_tie/overalls/uniform_medals>`), dan `prop` tangan (`<blueprint/gavel/megaphone>`). Dilarang menyamakan rambut/baju antar-tokoh utama atau mengkloning satu outfit untuk kerumunan!
-- **Efek 2D Kustom di `cast.ts`:** Gambar seluruh fungsi `fx*` kustom yang terdaftar di Bagian 2D memakai `Pen` API dengan waktu terkuantisasi `q(u, 30)`.
+- **Karakter Anti-Monoton (`toon.ts` v2.0 Built-In):** Terapkan seluruh spesifikasi `Outfit.hat` (`HatKind`), `Outfit.style` (`OutfitStyle` + `cape`), aksesoris wajah (`glasses`/`faceAcc`/`beard`/`eyebrows_bushy`/`bandaid`), `prop` tangan, serta `diverseFolk(v, era)` untuk kerumunan. Dilarang menyamakan rambut/baju antar-tokoh utama atau mengkloning satu outfit untuk kerumunan!
+- **Efek 2D High-Impact (`toon.ts` v2.0 Built-In):** Import dan pasang seluruh fungsi `fx*` yang terdaftar di Bagian 2D (`fxExplosion`, `fxSpeedLines`, `fxPaperFly`, `fxDebris`, `fxSweat`, `fxExclaim`, dll.) dengan waktu terkuantisasi `q(u, 30)`.
 - **Kinetika Properti & Skala Dunia di `world.ts`:** Animasikan minimal 3–5 bagian bergerak pada properti hero di `pose(state)`, gunakan `InstancedMesh` untuk objek massal, sertakan objek `FOREGROUND`, dan **jangan menyederhanakan adegan outdoor menjadi ruangan kotak polos**.
-- **Kepadatan Kamera & Benturan di `story.ts`:** Pertahankan minimal **18–24 shot** (untuk 90 dtk), minimal **4–8 titik `KICKS`**, `FLASH_AT`, `XFADE`, variasi `day` ↔ `golden`, *Aerial Crane Sweep* di awal, dan *Grand Crane Pull-Out* di akhir.
+- **Kepadatan Kamera, Cahaya & Benturan di `story.ts`:** Pertahankan minimal **18–24 shot** (untuk 90 dtk), minimal **4–8 titik `KICKS`**, `FLASH_AT`, `XFADE`, variasi cahaya `day` / `golden` / `overcast` / `night`, *Aerial Crane Sweep* di awal, dan *Grand Crane Pull-Out* di akhir.
 - **Audio Multi-Layer di `film_audio.py`:** Lapiskan SFX benturan + reaksi kerumunan + musik orisinal + **`HENING 1.2s` mutlak** sebelum Beat 5.
 ```
 

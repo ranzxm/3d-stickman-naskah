@@ -50,18 +50,22 @@ sepi, atau terjebak di ruangan indoor statis!
 - **Properti Hero Kinetik & `InstancedMesh`:** Properti hero wajib punya **3–5 bagian bergerak**
   di `pose(state)` (terbuka, miring, berbelok, meledak, runtuh, terbakar, tenggelam), ditambah
   objek massal (`InstancedMesh`: puluhan bom/meriam/pekerja/kendaraan/puing) untuk momen "WAH".
-- **Desain Karakter Anti-Monoton (WAJIB!):**
-  - Setiap tokoh utama harus punya **siluet kepala/rambut berbeda** (pakai resep `[ext: hatOn]`:
-    `hair_spiky`, `hair_curly`, `hair_bun`, `hair_ponytail`, `hair_bald_tuft`, `hijab`, `hardhat`,
-    `pilot_goggles`, `fedora`, dll.), **potongan & warna baju kontras berbeda** (`lab_coat`,
-    `suit_tie`, `overalls`, `apron`, `uniform_medals`, `hoodie`, `cape`, dll.), **aksesoris wajah/
-    tangan** (`glasses_round`, `glasses_square`, `sunglasses`, `monocle`, `blueprint`, `megaphone`,
-    `gavel`, `wrench`, `coffee_mug`, dll.), serta variasi `build` & `scale` (`0.86–1.14`).
-  - Kerumunan wajib memakai **6–10 variasi warna outfit**, **3–4 gaya rambut/topi berbeda**,
-    campuran `SKINS`, dan variasi tinggi (dilarang kloning!).
-- **Kombo Efek 2D Kustom (`cast.ts`):** Rancang **4–8 efek `fx*` kustom** (`fxExplosion`,
-  `fxDebris`, `fxSpeedLines`, `fxPaperFly`, `fxHatFly`, `fxSweat`, `fxMoneyRain`, `fxConfetti`,
-  `fxSmoke`, `fxWind`, dll.) yang dipadukan dengan **`KICKS`** dan **`roll ±0.04`**.
+- **Desain Karakter Anti-Monoton (WAJIB — 100% Built-In `toon.ts` v2.0!):**
+  - Setiap tokoh utama harus punya **siluet kepala/rambut berbeda** (`Outfit.hat`: `hair_spiky`,
+    `hair_curly`, `hair_bun`, `hair_ponytail`, `hair_bald_tuft`, `hair_pompadour`, `hair_messy`,
+    `hijab`, `hardhat`, `pilot_goggles`, `astronaut_helmet`, `fedora`, `peci`, dll.), **potongan &
+    warna baju kontras berbeda** (`Outfit.style`: `lab_coat`, `suit_tie`, `bowtie`, `vest`,
+    `overalls`, `apron`, `uniform_medals`, `hoodie`, `striped_shirt`, `suspenders`, `cape`,
+    `sarung_batik`, `kebaya`), **aksesoris wajah/tangan** (`glasses_round`, `glasses_square`,
+    `sunglasses`, `monocle`, `beard`, `goatee`, `eyebrows_bushy`, `bandaid`, `blueprint`,
+    `megaphone`, `gavel`, `wrench`, `coffee_mug`, `camera`, `torch`, `money`, dll.), serta variasi
+    `build` & `scale` (`0.86–1.14`).
+  - Kerumunan wajib memakai helper built-in **`diverseFolk(v, era)`** (10 warna jaket jenuh,
+    beragam rambut/topi, 6 warna kulit `SKINS`, dan variasi tinggi — dilarang kloning!).
+- **Kombo Efek 2D Built-In (`toon.ts` v2.0):** Padukan **4–8 efek `fx*`** (`fxExplosion`,
+  `fxShockwave`, `fxDebris`, `fxSpeedLines`, `fxPaperFly`, `fxHatFly`, `fxSweat`, `fxMoneyRain`,
+  `fxConfetti`, `fxFire`, `fxLightning`, `fxExclaim`, `fxSmoke`, `fxWind`, dll.) bersama **`KICKS`**,
+  **`roll ±0.04`**, serta 4 preset cahaya (`day`, `golden`, `overcast`, `night`).
 
 ## Langkah 3: Tulis `SCRIPT.md` (Shot-by-Shot) & `VO_SHEET.md`
 
