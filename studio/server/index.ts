@@ -28,7 +28,7 @@ const store = createStudioStore(resolveDefaultDataDir(STUDIO_ROOT), STUDIO_ROOT)
 
 const server = new McpServer({
   name: "3d-stickman-naskah-studio",
-  version: "1.2.0",
+  version: "2.1.0",
 });
 
 // 1. Register the self-contained MCP App HTML resource
@@ -132,13 +132,21 @@ registerAppTool(
       styleInstruction: z
         .string()
         .optional()
-        .describe("Arahan gaya baca untuk narator Gemini TTS (opsional)."),
+        .describe("Arahan gaya baca untuk narator / pengisi suara Gemini TTS (opsional)."),
+      speakerVoices: z
+        .record(z.string())
+        .optional()
+        .describe("Pemetaan suara per pembicara untuk naskah Cerita & Dialog multi-speaker (mis. { NARATOR: 'Charon', BUDI: 'Puck', SITI: 'Kore' })."),
+      speakerStyles: z
+        .record(z.string())
+        .optional()
+        .describe("Arahan gaya baca opsional per pembicara (mis. { BUDI: 'energetic enthusiastic young man' })."),
     },
     _meta: {
       ui: { resourceUri: APP_URI },
     },
   },
-  async ({ projectDir, model, voiceName, mode, speedMode, styleInstruction }) => {
+  async ({ projectDir, model, voiceName, mode, speedMode, styleInstruction, speakerVoices, speakerStyles }) => {
     const { key } = store.resolveApiKey();
     const resolvedDir = resolve(projectDir);
 
@@ -170,6 +178,8 @@ registerAppTool(
       mode,
       speedMode,
       styleInstruction,
+      speakerVoices,
+      speakerStyles,
     });
 
     const warn10m = result.exceeds10Min
@@ -178,12 +188,15 @@ registerAppTool(
     const fbNote = result.fallbackFrom
       ? ` (auto-fallback dari ${result.fallbackFrom} karena limit 429)`
       : "";
+    const multiNote = result.isMultiSpeaker
+      ? ` | Multi-Speaker (${result.speakersUsed.map((s) => `${s.speaker}=${s.voiceName}`).join(", ")}) + timeline di ${result.timelinePath}`
+      : ` (suara ${result.voiceName})`;
 
     return {
       content: [
         {
           type: "text",
-          text: `VO berhasil digenerate dengan ${result.model}${fbNote} (suara ${result.voiceName}) ke ${result.wavPath}. Durasi: ${result.durationSec} detik (~${result.frames30fps} frame @ 30 fps, ${result.wordsPerSec} kata/dtk, tempo ${result.appliedTempo}x, ${result.segmentsCount} segmen).${warn10m}`,
+          text: `VO berhasil digenerate dengan ${result.model}${fbNote}${multiNote} ke ${result.wavPath}. Durasi: ${result.durationSec} detik (~${result.frames30fps} frame @ 30 fps, ${result.wordsPerSec} kata/dtk, tempo ${result.appliedTempo}x, ${result.segmentsCount} segmen).${warn10m}`,
         },
       ],
       structuredContent: {
@@ -192,7 +205,7 @@ registerAppTool(
           projects,
           state,
           initialTab: "teleprompter",
-          notice: `VO AI selesai (${result.durationSec} detik · ${result.voiceName} · ${result.model}${fbNote}). Klik putar di bawah!`,
+          notice: `VO AI selesai (${result.durationSec} detik · ${result.isMultiSpeaker ? `${result.speakersUsed.length} pembicara` : result.voiceName} · ${result.model}${fbNote}). Klik putar di bawah!`,
         }),
         lastTtsResult: result,
       },
@@ -243,6 +256,9 @@ server.registerTool(
       targetSec: z.number().min(30).max(600).default(90),
       language: z.string().default("Indonesia"),
       baseDir: z.string().optional(),
+      scriptStyle: z.enum(["dokumenter", "cerita_dialog"]).optional(),
+      storyGenre: z.string().optional(),
+      charactersText: z.string().optional(),
     },
     _meta: APP_ONLY_META,
   },
@@ -349,6 +365,8 @@ server.registerTool(
       speedMode: z.enum(["1.0", "1.08", "1.15"]).default("1.0"),
       styleInstruction: z.string().optional(),
       overrideText: z.string().optional(),
+      speakerVoices: z.record(z.string()).optional(),
+      speakerStyles: z.record(z.string()).optional(),
     },
     _meta: APP_ONLY_META,
   },

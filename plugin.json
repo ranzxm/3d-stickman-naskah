@@ -1,14 +1,15 @@
 {
   "name": "3d-stickman-naskah",
   "displayName": "3D Stickman Naskah",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "ranzxm",
   "repository": "https://github.com/ranzxm/3d-stickman-naskah",
-  "description": "Studio GUI interaktif + pembuat naskah sinematik v2.0 (Shot-by-Shot Spectacle, Karakter Anti-Monoton, 18 Niche Ide, QA Visual, Gemini Native TTS & Ekspor 1-Klik Google AI Studio) untuk skill 3d-stickman — mendukung Antigravity, OpenCode, dan Codex.",
+  "description": "Studio GUI interaktif + pembuat naskah sinematik v2.1 (Mode Dokumenter 1 Narator & Mode Cerita + Dialog Multi-Speaker, Shot-by-Shot Spectacle, Karakter Anti-Monoton, 18 Niche + 8 Genre Cerita, QA Visual, Gemini Native TTS Multi-Suara & Ekspor 1-Klik Google AI Studio) untuk skill 3d-stickman — mendukung Antigravity, OpenCode, dan Codex.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Buka GUI 3D Stickman Studio untuk merancang naskah & generate VO Gemini TTS",
     "Buatkan naskah 3D Stickman 9:16 (90 detik) tentang kegagalan Jembatan Tacoma Narrows 1940 lalu siapkan VO Gemini TTS",
-    "Carikan 5 ide cerita sejarah atau sains yang paling cocok untuk video 3D Stickman"
+    "Buatkan naskah Cerita & Dialog 3D Stickman (Narator + 3 tokoh) 9:16 tentang roket bambu buatan Budi yang salah meluncur ke warung Pak RT",
+    "Carikan 5 ide cerita sejarah atau cerita komedi berdialog yang paling cocok untuk video 3D Stickman"
   ]
 }

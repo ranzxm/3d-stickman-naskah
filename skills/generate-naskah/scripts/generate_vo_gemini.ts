@@ -5,7 +5,7 @@
  * siap pakai untuk langkah `stt.py` dan produksi skill `3d-stickman`.
  *
  * Pemakaian:
- *   bun generate_vo_gemini.ts <folder-proyek> [--voice Charon] [--model gemini-3.8-flash-tts] [--mode precise_pauses|single_pass]
+ *   bun generate_vo_gemini.ts <folder-proyek> [--voice Charon] [--model gemini-3.8-flash-tts] [--mode precise_pauses|single_pass] [--speaker-voice BUDI=Puck]
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -24,6 +24,7 @@ let model = "gemini-3.8-flash-tts";
 let mode: "precise_pauses" | "single_pass" = "precise_pauses";
 let speedMode: TtsSpeedMode = "1.0";
 let style = DEFAULT_STYLE_INSTRUCTION;
+const speakerVoices: Record<string, string> = {};
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -32,7 +33,13 @@ for (let i = 0; i < args.length; i++) {
   else if (a === "--mode" && args[i + 1]) mode = args[++i] as "precise_pauses" | "single_pass";
   else if (a === "--speed" && args[i + 1]) speedMode = args[++i] as TtsSpeedMode;
   else if (a === "--style" && args[i + 1]) style = args[++i];
-  else if (!a.startsWith("-")) projectDir = a;
+  else if (a === "--speaker-voice" && args[i + 1]) {
+    const pair = args[++i];
+    const eq = pair.indexOf("=");
+    if (eq > 0) {
+      speakerVoices[pair.slice(0, eq).trim().toUpperCase()] = pair.slice(eq + 1).trim();
+    }
+  } else if (!a.startsWith("-")) projectDir = a;
 }
 
 if (!projectDir) {
@@ -71,9 +78,16 @@ const res = await generateProjectVoWav({
   styleInstruction: style,
   mode,
   speedMode,
+  speakerVoices,
 });
 
 console.log(`Selesai! Tersimpan di: ${res.wavPath}`);
+if (res.isMultiSpeaker) {
+  console.log(
+    `Mode Multi-Speaker: ${res.speakersUsed.map((s) => `${s.speaker}=${s.voiceName} (${s.lines} baris)`).join(", ")}`
+  );
+  if (res.timelinePath) console.log(`Timeline Dialog : ${res.timelinePath}`);
+}
 console.log(`Durasi: ${res.durationSec} detik (~${res.frames30fps} frame @ 30 fps) | Kecepatan: ${res.wordsPerSec} kata/dtk (tempo ${res.appliedTempo}x) | Sample rate: ${res.sampleRate} Hz | Segmen: ${res.segmentsCount}`);
 if (res.exceeds10Min) {
   console.warn("PERINGATAN: Durasi VO melebihi batas 10 menit (18.000 frame) skill 3d-stickman!");

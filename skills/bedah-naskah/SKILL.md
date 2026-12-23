@@ -28,8 +28,8 @@ Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**.
   - Jika durasi VO > 10 menit (18.000 frame @ 30 fps), usulkan pemecahan episode.
 
 - **Mode B — Draft Naskah (Boleh Dipoles / Ditulis Ulang):**
-  - Upgrade keduanya: ketajaman teks VO 8-beat + seluruh lapisan visual, kamera, karakter,
-    efek, dan audio ke standar v2.0.
+  - Mendukung baik **Mode Dokumenter (1 Narator, 8-Beat)** maupun **Mode Cerita & Dialog (Narator + Multi-Tokoh memakai tag `> **[NARATOR]:**` / `> **[TOKOH]:**` + Tabel Pengisi Suara)**.
+  - Upgrade keduanya: ketajaman teks VO/dialog + seluruh lapisan visual, kamera (*Two-Shot / Reaction Cut* bila berdialog), karakter, efek, dan audio ke standar v2.1.
 
 ## Langkah 2: Audit 12 Poin (Cerita + Spectacle + Karakter)
 

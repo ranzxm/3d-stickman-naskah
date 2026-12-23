@@ -8,13 +8,29 @@ description: >-
   brainstorming tema konten 9:16 Shorts/Reels maupun 16:9 YouTube.
 ---
 
-# Riset & Pitch Ide Topik — 3D Stickman v2.0
+# Riset & Pitch Ide Topik — 3D Stickman v2.1
 
-Skill ini menyaring kisah nyata dari beragam kategori yang **paling eksplosif secara visual**
-di mesin **`3d-stickman`** (dunia 3D outdoor megah + objek hero bergerak + kerumunan ramai +
-karakter stickman beragam + formula 8-beat).
+Skill ini menyaring ide konten yang **paling eksplosif secara visual** di mesin **`3d-stickman`**
+(dunia 3D outdoor megah + objek hero bergerak + kerumunan ramai + karakter stickman beragam), baik
+untuk:
+- **Mode Dokumenter (1 Narator):** Kisah nyata bersumber dari 18 niche + niche kustom (Formula 8-Beat).
+- **Mode Cerita & Dialog (Narator + Multi-Tokoh):** Ide cerita fiksi, komedi slapstick, petualangan,
+  fabel, misteri, drama, sci-fi, atau dramatisasi kisah nyata yang menonjolkan **tektokan dialog
+  antar-tokoh** + Multi-Speaker Gemini TTS!
 
 Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**.
+
+## Daftar Genre Cerita & Dialog (Mode Multi-Speaker)
+1. **Komedi & Slapstick** (eksperimen gagal warga kampung, lomba kacau, kesalahpahaman berantai)
+2. **Petualangan & Aksi** (perburuan harta karun, misi penyelamatan kocak, balapan ekstrem)
+3. **Fabel & Edukasi Anak** (hewan/benda bicara, pesan moral ringan dengan aksi visual lucu)
+4. **Misteri & Detektif Kocak** (investigasi barang hilang, teka-teki penuh plot twist)
+5. **Drama Kehidupan / Slice of Life** (konflik sehari-hari di kantor/sekolah/warung yang meledak kocak)
+6. **Sci-Fi & Penemuan Aneh** (robot terlalu rajin, mesin waktu salah tahun, gadget gagal)
+7. **Fantasi & Legenda Nusantara** (adaptasi kreatif cerita rakyat dengan karakter kontras)
+8. **Kisah Nyata Berdialog (Dramatisasi)** (peristiwa sejarah nyata diperankan lewat narator + dialog)
+
+*(Untuk Mode Cerita & Dialog fiksi/orisinal, tidak perlu verifikasi fakta sejarah — tampilkan Judul & Premis, 2–3 Tokoh + siluet + saran suara Gemini TTS, Draf Hook + 2–3 baris contoh dialog seru, Momen "WAH" 3D, Klimaks `fx*`, dan Twist Penutup.)*
 
 ## Daftar Niche / Kategori Cerita yang Didukung
 

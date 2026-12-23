@@ -192,3 +192,82 @@ python scripts/stt.py voice/voice.wav voice/words.json id "<Nama Asing 1>, <Isti
 ### [Beat 8 — Penutup] *(hangat, senyum tipis di kalimat terakhir)*
 <Teks VO bersih> [jeda 0.8s]
 ```
+
+---
+
+## Template C: `SCRIPT.md` Mode **Cerita & Dialog (Narator + Multi-Tokoh)**
+
+Gunakan struktur ini ketika membuat cerita fiksi, komedi, petualangan, fabel, drama, atau dramatisasi
+kisah nyata yang memiliki **narator dan dialog antar-tokoh** (otomatis kompatibel dengan Multi-Speaker
+Gemini TTS + `voice/dialogue_timeline.json` + QA `analyze_script.ts`):
+
+```markdown
+# Naskah 3D Stickman: <Judul Cerita>
+
+- **Slug Proyek:** `<slug-cerita>`
+- **Jenis Naskah:** `Cerita & Dialog`
+- **Genre:** `Komedi & Slapstick` <!-- atau Petualangan, Fabel, Misteri, Drama, Kisah Nyata Berdialog -->
+- **Format:** `9:16`
+- **Target Durasi:** `90 detik`
+- **Bahasa VO:** `Indonesia`
+- **Struktur:** `5 Adegan (Cerita & Dialog · 18 Shot)`
+
+---
+
+## 1. Premis & Daftar Pengisi Suara (Multi-Speaker Gemini TTS)
+
+| Pembicara | Peran & Gaya Bicara | Suara Gemini TTS |
+| :--- | :--- | :--- |
+| `NARATOR` | Hangat, lincah, deadpan saat punchline | `Charon` |
+| `BUDI` | Antusias, nekat, cepat bicara | `Puck` |
+| `SITI` | Cerdas, skeptis, tegas & jernih | `Kore` |
+| `PAK RT` | Berwibawa, mudah panik, suara berat | `Orus` |
+
+---
+
+## 2. Blueprint Produksi & Desain Karakter Anti-Monoton
+*(Sertakan Set 3D Outdoor + Properti Hero Kinetik + Tabel Tokoh `Outfit.hat`/`Outfit.style`/`prop`/`diverseFolk` + Daftar `fx*` & Audio sama seperti Template A.)*
+
+---
+
+## 3. Naskah Cerita, Dialog & Storyboard Shot-by-Shot
+
+> **Konvensi:** Gunakan `> **[NARATOR]:** ...` untuk narasi dan `> **[NAMA_TOKOH]:** (emosi opsional) ...` untuk dialog tokoh. Kata **tebal** adalah kata pemicu cut/ekspresi/`KICKS`.
+
+### Adegan 1: Pembuka & Hook
+> **[NARATOR]:** <Kalimat pembuka visual tajam dengan **kata pemicu**.> [jeda 0.4s]
+> **[BUDI]:** (bersemangat) <Dialog hook pendek yang langsung memicu konflik **utama**!>
+
+- **Shot 1 (0–4 s · `day` · Worm's-Eye Close-Up):** ...
+- **Shot 2 (4–8 s · `day` · Wide Reveal + `FLASH_AT`):** ...
+
+### Adegan 2: Perkenalan & Latar
+> **[SITI]:** (skeptis) <Dialog menimpali sambil menunjukkan **risiko** nyata.>
+> **[BUDI]:** (terlalu percaya diri) <Balasan kocak + aksi fisik **nekat**.> [jeda 0.3s]
+
+- **Shot 3..5:** *Aerial Crane Sweep* + *Two-Shot* / *Reaction Cut* bolak-balik antar-tokoh.
+
+### Adegan 3: Konflik & Eskalasi
+> **[NARATOR]:** <Narasi mempercepat tempo kekacauan.>
+> **[PAK RT]:** (kaget) <Dialog panik saat **properti hero** mulai lepas kendali!>
+
+- **Shot 6..11:** *Tracking Dolly* + `KICKS` + kombo `fxSpeedLines` + `fxSweat` + kerumunan `diverseFolk`.
+
+### Adegan 4: Klimaks & Puncak
+> **[NARATOR]:** <Puncak ketegangan dua gelombang.>
+> **[BUDI]:** (panik) <Teriakan klimaks tepat sebelum **ledakan/patah**!> [jeda 0.6s]
+
+- **Shot 12..15 (`golden` · `XFADE 10f`):** Multi-Hit `KICKS` + `fxExplosion` + `fxDebris` + `fxHatFly` + `fxPaperFly`.
+
+### Adegan 5: Resolusi & Penutup
+> **[NARATOR]:** [jeda 1.2s — HENING] <Kalimat deadpan pendek pasca-kekacauan.> [jeda 0.4s]
+> **[SITI]:** (datar) <Dialog punchline penutup.>
+> **[BUDI]:** (nyengir) <Callback kocak yang memicu **twist akhir**!> [jeda 0.8s]
+
+- **Shot 16..18:** Deadpan Hold (`HENING 1.2s`) → `XFADE 12f` ke `day` + *Grand Crane Pull-Out* + `fxConfetti`.
+
+---
+
+## 5. Kontrak Produksi untuk `3d-stickman`
+*(Cantumkan penggunaan `voice/voice.wav` + `voice/dialogue_timeline.json` untuk lip-sync/cut pembicara, ekstensi karakter `toon.ts` v2.0, kombo `fx*`, skala outdoor, dan `HENING 1.2s`.)*
+```

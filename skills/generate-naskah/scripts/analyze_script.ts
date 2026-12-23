@@ -12,14 +12,25 @@ function printReport(filePath: string, res: AnalysisResult) {
   const d = res.durationSec;
   const f = res.frames30fps;
   const sp = res.spectacle;
-  console.log(`=== QA Naskah 3D Stickman v2.0 [${res.status}] ===`);
-  console.log(`Berkas        : ${filePath} (${res.mode})`);
+  const dlg = res.dialogue;
+  console.log(`=== QA Naskah 3D Stickman v2.1 [${res.status}] ===`);
+  console.log(`Berkas        : ${filePath} (${res.mode} · ${res.scriptStyle === "cerita_dialog" ? "Cerita & Dialog" : "Dokumenter 1 Narator"})`);
   console.log(`Format        : ${res.format}${res.targetSec ? ` | Target: ${Math.round(res.targetSec)} dtk` : ""}`);
   console.log(`Kata VO       : ${res.totalWords} kata | Jeda: ${res.totalPausesSec} dtk | Kata Pemicu: ${res.totalCueWords}`);
   console.log(`Estimasi      : ${d.fast_3_7_wps} dtk (cepat) | ${d.ideal_3_0_wps} dtk (ideal @3.0 kata/dtk) | ${d.slow_2_5_wps} dtk (lambat)`);
   console.log(`Frame (30fps) : ~${f.ideal} frame ideal (batas keras: ${f.limit} frame / 10 menit)`);
+  if (dlg.speakers.length > 0) {
+    const spkSummary = dlg.speakers
+      .map((s) => `${s.name} (${s.lines} baris/${s.words}k → ${s.suggestedVoice})`)
+      .join(", ");
+    console.log(`Pembicara     : ${dlg.speakers.length} suara [${spkSummary}]`);
+  }
   if (res.mode === "SCRIPT") {
-    console.log(`Fakta & Sumber: ${res.facts.verified}/${res.facts.total} terverifikasi | Babak: ${res.babakCount || 1}`);
+    if (res.scriptStyle === "dokumenter" || res.facts.present) {
+      console.log(`Fakta & Sumber: ${res.facts.verified}/${res.facts.total} terverifikasi | Babak: ${res.babakCount || 1}`);
+    } else {
+      console.log(`Mode Cerita   : Fiksi/Dialog (${dlg.narratorLines} narasi, ${dlg.characterLines} dialog tokoh) | Babak: ${res.babakCount || 1}`);
+    }
     console.log(
       `Skor Visual   : ${sp.score}/100 [${sp.grade}] | Shot: ${sp.shotCount} (min ${sp.recommendedMinShots}) | KICKS: ${sp.kicksCount} | Efek fx*: ${sp.uniqueFx.length} | Karakter: ${sp.characterVarietyCues.length}/6`
     );

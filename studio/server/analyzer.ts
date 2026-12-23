@@ -1,11 +1,23 @@
 /**
  * Core analyzer & template generator for 3D Stickman Naskah Studio.
  * Shared by the MCP server for instant sub-millisecond QA & project scaffolding.
+ * Supports BOTH:
+ * - `dokumenter`: 1 Narator dokumenter fakta nyata (Formula 8-Beat ala Kapal Vasa)
+ * - `cerita_dialog`: Cerita & Dialog (Narator + Multi-Tokoh, fiksi maupun kisah nyata berdialog)
  */
+
+import {
+  normalizeSpeakerName,
+  parseSpeakerLine,
+  parseSpeakerVoiceTable,
+  resolveSpeakerVoiceMap,
+} from "./gemini_tts.ts";
 
 export const FPS = 30;
 export const MAX_DURATION_SEC = 600;
 export const MAX_FRAMES = MAX_DURATION_SEC * FPS; // 18,000 frames
+
+export type ScriptStyle = "dokumenter" | "cerita_dialog";
 
 export interface BeatDef {
   key: string;
@@ -24,6 +36,14 @@ export const BEAT_PATTERNS: BeatDef[] = [
   { key: "analogi", num: 6, shortName: "Analogi", label: "Beat 6: Penjelasan Analogi", pattern: /\b(beat\s*6\b|penjelasan|analogi)\b/i },
   { key: "akibat", num: 7, shortName: "Akibat", label: "Beat 7: Akibat", pattern: /\b(beat\s*7\b|akibat|dampak|sidang|pengadilan)\b/i },
   { key: "penutup", num: 8, shortName: "Penutup", label: "Beat 8: Penutup", pattern: /\b(beat\s*8\b|penutup|twist|callback|ending)\b/i },
+];
+
+export const STORY_ARC_PATTERNS: BeatDef[] = [
+  { key: "pembuka", num: 1, shortName: "Pembuka/Hook", label: "Adegan 1: Pembuka & Hook", pattern: /\b(adegan\s*1\b|scene\s*1\b|beat\s*1\b|pembuka|hook|prolog)\b/i },
+  { key: "perkenalan", num: 2, shortName: "Tokoh & Latar", label: "Adegan 2: Perkenalan & Latar", pattern: /\b(adegan\s*2\b|scene\s*2\b|beat\s*2\b|perkenalan|latar|pemicu)\b/i },
+  { key: "konflik", num: 3, shortName: "Konflik/Eskalasi", label: "Adegan 3: Konflik & Eskalasi", pattern: /\b(adegan\s*3\b|scene\s*3\b|beat\s*3\b|konflik|eskalasi|masalah|kekacauan)\b/i },
+  { key: "klimaks", num: 4, shortName: "Klimaks", label: "Adegan 4: Klimaks & Puncak", pattern: /\b(adegan\s*4\b|scene\s*4\b|beat\s*4\b|klimaks|puncak|gagal|ledakan|bencana)\b/i },
+  { key: "resolusi", num: 5, shortName: "Resolusi/Twist", label: "Adegan 5: Resolusi & Penutup", pattern: /\b(adegan\s*5\b|scene\s*5\b|beat\s*[58]\b|resolusi|penutup|twist|ending|epilog|punchline)\b/i },
 ];
 
 const FORBIDDEN_SCREEN_TEXT_RE =
@@ -80,9 +100,27 @@ export interface SpectacleMetrics {
   hasProductionContract: boolean;
 }
 
+export interface SpeakerStat {
+  name: string;
+  lines: number;
+  words: number;
+  suggestedVoice: string;
+  isNarrator: boolean;
+}
+
+export interface DialogueMetrics {
+  isMultiSpeaker: boolean;
+  speakers: SpeakerStat[];
+  totalDialogueLines: number;
+  narratorLines: number;
+  characterLines: number;
+  speakerVoiceMap: Record<string, string>;
+}
+
 export interface AnalysisResult {
   title: string;
   mode: "SCRIPT" | "VO_SHEET";
+  scriptStyle: ScriptStyle;
   status: "PASS" | "PASS_WITH_WARNINGS" | "FAIL";
   format: "9:16" | "16:9";
   targetSec: number | null;
@@ -109,6 +147,7 @@ export interface AnalysisResult {
     factsVerified: boolean;
   };
   spectacle: SpectacleMetrics;
+  dialogue: DialogueMetrics;
   facts: {
     present: boolean;
     total: number;
@@ -142,8 +181,17 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+function stripSpeakerPrefixFromLine(line: string): string {
+  const parsed = parseSpeakerLine(line);
+  return parsed.text;
+}
+
 function stripMarkdownToWords(text: string): string[] {
-  let cleaned = text.replace(/<!--[\s\S]*?-->/g, " ");
+  const withoutSpeakers = text
+    .split(/\r?\n/)
+    .map((l) => stripSpeakerPrefixFromLine(l))
+    .join(" ");
+  let cleaned = withoutSpeakers.replace(/<!--[\s\S]*?-->/g, " ");
   cleaned = cleaned.replace(PAUSE_RE, " ");
   cleaned = cleaned.replace(/\[[^\]]+\]/g, " ");
   cleaned = cleaned.replace(/[*_`~>#]/g, " ");
@@ -176,7 +224,17 @@ function parseMetadata(content: string) {
     targetSec = durM[2].toLowerCase().startsWith("m") ? num * 60 : num;
   }
 
-  return { title, format, targetSec };
+  let explicitStyle: ScriptStyle | null = null;
+  const styleM = content.match(/\*\*(?:Jenis\s+Naskah|Mode\s+Cerita|Gaya\s+Naskah):\*\*\s*`?([^`\n]+)`?/i);
+  if (styleM) {
+    if (/cerita|dialog|fiksi|drama|multi[\s-]?speaker|komedi/i.test(styleM[1])) {
+      explicitStyle = "cerita_dialog";
+    } else if (/dokumenter|1\s+narator|faktual/i.test(styleM[1])) {
+      explicitStyle = "dokumenter";
+    }
+  }
+
+  return { title, format, targetSec, explicitStyle };
 }
 
 function parseFactTable(content: string) {
@@ -239,19 +297,19 @@ function parseFactTable(content: string) {
 function parseBeatsAndVo(content: string) {
   const lines = content.split(/\r?\n/);
   let babakCount = 0;
-  const sections: Array<{ heading: string; beatKey: string | null; voLines: string[] }> = [];
-  let current: { heading: string; beatKey: string | null; voLines: string[] } | null = null;
+  const sections: Array<{ heading: string; beatKey: string | null; storyKey: string | null; voLines: string[] }> = [];
+  let current: { heading: string; beatKey: string | null; storyKey: string | null; voLines: string[] } | null = null;
   let inScriptBody = false;
   const isVoSheet = /^#\s+Lembar\s+Rekam\s+VO/im.test(content);
 
   for (const line of lines) {
     const stripped = line.trim();
 
-    if (/^##\s+.*(naskah|teks\s+vo)/i.test(stripped)) {
+    if (/^##\s+.*(naskah|storyboard|teks\s+(?:vo|dialog|naskah))/i.test(stripped)) {
       inScriptBody = true;
       continue;
     }
-    if (inScriptBody && /^##\s+.*(ringkasan|daftar\s+shot|catatan\s+akhir)/i.test(stripped)) {
+    if (inScriptBody && /^##\s+.*(ringkasan|daftar\s+shot|catatan\s+akhir|kontrak\s+produksi)/i.test(stripped)) {
       inScriptBody = false;
       current = null;
       continue;
@@ -263,9 +321,19 @@ function parseBeatsAndVo(content: string) {
 
     if (/^#{2,4}\s+/.test(stripped)) {
       const headingText = stripped.replace(/^#{2,4}\s+/, "");
-      const matched = BEAT_PATTERNS.find((b) => b.pattern.test(headingText));
-      if (matched || (inScriptBody && /\b(beat|shot|adegan|babak)\b/i.test(headingText))) {
-        current = { heading: headingText, beatKey: matched ? matched.key : null, voLines: [] };
+      const matchedBeat = BEAT_PATTERNS.find((b) => b.pattern.test(headingText));
+      const matchedStory = STORY_ARC_PATTERNS.find((b) => b.pattern.test(headingText));
+      if (
+        matchedBeat ||
+        matchedStory ||
+        (inScriptBody && /\b(beat|shot|adegan|scene|babak|pembuka|konflik|klimaks|resolusi)\b/i.test(headingText))
+      ) {
+        current = {
+          heading: headingText,
+          beatKey: matchedBeat ? matchedBeat.key : null,
+          storyKey: matchedStory ? matchedStory.key : null,
+          voLines: [],
+        };
         sections.push(current);
         inScriptBody = true;
         continue;
@@ -284,6 +352,58 @@ function parseBeatsAndVo(content: string) {
   }
 
   return { sections, babakCount, isVoSheet };
+}
+
+function extractDialogueMetrics(
+  content: string,
+  sections: Array<{ voLines: string[] }>
+): DialogueMetrics {
+  const tableMap = parseSpeakerVoiceTable(content);
+  const stats = new Map<string, { lines: number; words: number }>();
+  let totalDialogueLines = 0;
+  let narratorLines = 0;
+  let characterLines = 0;
+
+  for (const sec of sections) {
+    let lastSpeaker: string | null = null;
+    for (const rawLine of sec.voLines) {
+      const parsed = parseSpeakerLine(rawLine);
+      const spk = parsed.speaker ?? lastSpeaker;
+      if (parsed.speaker) lastSpeaker = parsed.speaker;
+      if (!spk) continue;
+
+      const words = stripMarkdownToWords(parsed.text).length;
+      const prev = stats.get(spk) ?? { lines: 0, words: 0 };
+      prev.lines += 1;
+      prev.words += words;
+      stats.set(spk, prev);
+      totalDialogueLines += 1;
+      if (/^(NARATOR|NARRATOR)$/.test(spk)) narratorLines += 1;
+      else characterLines += 1;
+    }
+  }
+
+  const speakerNames = [...stats.keys()];
+  const resolvedVoiceMap = resolveSpeakerVoiceMap(speakerNames, { tableMap });
+  const speakers: SpeakerStat[] = speakerNames.map((name) => {
+    const st = stats.get(name)!;
+    return {
+      name,
+      lines: st.lines,
+      words: st.words,
+      suggestedVoice: resolvedVoiceMap[name] || "Charon",
+      isNarrator: /^(NARATOR|NARRATOR)$/.test(name),
+    };
+  });
+
+  return {
+    isMultiSpeaker: speakers.length >= 2 || characterLines > 0,
+    speakers,
+    totalDialogueLines,
+    narratorLines,
+    characterLines,
+    speakerVoiceMap: resolvedVoiceMap,
+  };
 }
 
 function extractHardWords(voText: string): string[] {
@@ -360,12 +480,12 @@ function evaluateSpectacle(content: string, durIdeal: number): SpectacleMetrics 
   const cinematicCues = cinematicChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
   const charChecks: Array<[string, RegExp]> = [
-    ["Rambut/Topi v2.0", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|headband|fedora|mortarboard|turban|peci|hatOn)\b/i],
-    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|vest|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya)\b/i],
-    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|beard|goatee|eyebrows_bushy|bushyBrows|bandaid|kacamata)\b/i],
-    ["Properti Tangan v2.0", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|flag|trophy|walkie_talkie|folder_red|remote|camera|torch|money)\b/i],
+    ["Rambut/Topi v2.1", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hair_afro|hair_pigtails|hair_sidepart|hair_long|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|headband|fedora|mortarboard|turban|peci|blangkon|caping|cowboy|pirate_hat|wizard_hat|party_hat|hatOn)\b/i],
+    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|vest|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya|tshirt_star|kimono|armor|tracksuit|doctor_scrubs|police_uniform|chef_double)\b/i],
+    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|beard|goatee|eyebrows_bushy|bushyBrows|bandaid|blush|freckles|scar|eyepatch|face_mask|faceMask|earrings|kacamata)\b/i],
+    ["Properti Tangan v2.1", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|flag|trophy|walkie_talkie|folder_red|remote|camera|torch|money|phone|mic|umbrella|sword_prop|pan|book|gift|balloon|kite_spool|bowl)\b/i],
     ["Variasi Scale/SKINS", /\b(scale|0\.\d{2}|1\.0[5-9]|1\.1\d|SKINS|diverseFolk)\b/i],
-    ["API v2.0 / Kontrak Karakter", /\b(diverseFolk|faceAcc|HatKind|OutfitStyle)\b|\[ext:\s*(hatOn|outfit|face|prop)|style:\s*`?[a-z_]+/i],
+    ["API v2.1 / Kontrak Karakter", /\b(diverseFolk|faceAcc|HatKind|OutfitStyle|talkAt|dialogue_timeline)\b|\[ext:\s*(hatOn|outfit|face|prop)|style:\s*`?[a-z_]+/i],
   ];
   const characterVarietyCues = charChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
@@ -407,20 +527,34 @@ export function analyzeMarkdown(
 
   const facts = parseFactTable(content);
   const { sections, babakCount, isVoSheet } = parseBeatsAndVo(content);
+  const dialogue = extractDialogueMetrics(content, sections);
+
+  const hasStoryHeadings = sections.some((s) => /\b(adegan|scene|konflik|resolusi|pembuka)\b/i.test(s.heading));
+  const scriptStyle: ScriptStyle =
+    meta.explicitStyle ??
+    (dialogue.isMultiSpeaker || (hasStoryHeadings && !facts.present) ? "cerita_dialog" : "dokumenter");
 
   const foundBeats = new Set<string>();
+  const foundStoryArc = new Set<string>();
   const allVoChunks: string[] = [];
   let totalWords = 0;
   let totalPauses = 0;
   let totalCueWords = 0;
 
   const beatStats: BeatStat[] = sections.map((sec) => {
-    const voJoined = sec.voLines.join(" ");
-    const words = stripMarkdownToWords(voJoined);
-    const pauses = extractPauses(voJoined);
-    const cues = [...voJoined.matchAll(BOLD_CUE_RE)];
+    const hasTaggedLines = sec.voLines.some((l) => Boolean(parseSpeakerLine(l).speaker));
+    const voJoinedForExtract = hasTaggedLines
+      ? sec.voLines.map((l) => l.replace(/\*\*/g, "")).join("\n")
+      : sec.voLines.join(" ").replace(/\*\*/g, "");
+    const voJoinedRaw = sec.voLines.join("\n");
+    const words = stripMarkdownToWords(voJoinedRaw);
+    const pauses = extractPauses(voJoinedRaw);
+    // Don't count bold speaker tags like `**[NARATOR]:**` as visual cue words
+    const spokenOnlyRaw = sec.voLines.map((l) => stripSpeakerPrefixFromLine(l)).join(" ");
+    const cues = [...spokenOnlyRaw.matchAll(BOLD_CUE_RE)];
     if (sec.beatKey) foundBeats.add(sec.beatKey);
-    if (voJoined) allVoChunks.push(`### ${sec.heading}\n${voJoined.replace(/\*\*/g, "")}`);
+    if (sec.storyKey) foundStoryArc.add(sec.storyKey);
+    if (voJoinedForExtract.trim()) allVoChunks.push(`### ${sec.heading}\n${voJoinedForExtract}`);
     totalWords += words.length;
     totalPauses += pauses;
     totalCueWords += cues.length;
@@ -432,7 +566,7 @@ export function analyzeMarkdown(
       pausesSec: round2(pauses),
       estSecIdeal: round1(words.length / 3.0 + pauses),
       cueWords: cues.length,
-      voPreview: voJoined.slice(0, 140),
+      voPreview: sec.voLines.join(" ").slice(0, 140),
     };
   });
 
@@ -446,7 +580,7 @@ export function analyzeMarkdown(
   const warnings: string[] = [];
 
   if (totalWords === 0) {
-    errors.push("Belum ada teks VO lisan (pastikan kalimat VO di SCRIPT.md memakai blockquote `> ...`).");
+    errors.push("Belum ada teks VO/dialog lisan (pastikan kalimat VO & dialog di SCRIPT.md memakai blockquote `> ...`).");
   }
 
   if (durIdeal > MAX_DURATION_SEC) {
@@ -468,9 +602,20 @@ export function analyzeMarkdown(
     }
   }
 
-  const missingBeats = BEAT_PATTERNS.filter((b) => !foundBeats.has(b.key)).map((b) => b.label);
+  // Choose checklist: 8-Beat for dokumenter (or cerita_dialog that uses 8-Beat), 5-Stage Story Arc for cerita_dialog scenes
+  const useStoryArcChecklist = scriptStyle === "cerita_dialog" && foundBeats.size < 6;
+  const activePatterns = useStoryArcChecklist ? STORY_ARC_PATTERNS : BEAT_PATTERNS;
+  const activeFoundSet = useStoryArcChecklist ? foundStoryArc : foundBeats;
+
+  const missingBeats = activePatterns.filter((b) => !activeFoundSet.has(b.key)).map((b) => b.label);
   if (missingBeats.length > 0) {
-    if (missingBeats.length >= 4) {
+    if (useStoryArcChecklist) {
+      if (sections.length < 3) {
+        errors.push(`Alur cerita masih terlalu pendek (${sections.length} adegan; minimal 3 adegan: Pembuka, Konflik/Klimaks, Resolusi).`);
+      } else if (missingBeats.length >= 3) {
+        warnings.push(`Tahap alur cerita disarankan dilengkapi: ${missingBeats.join(", ")}.`);
+      }
+    } else if (missingBeats.length >= 4) {
       errors.push(`Struktur 8-beat belum lengkap. Beat belum ada: ${missingBeats.join(", ")}.`);
     } else {
       warnings.push(`Beat formula belum lengkap: ${missingBeats.join(", ")}.`);
@@ -478,8 +623,14 @@ export function analyzeMarkdown(
   }
 
   const hookBeat = beatStats.find((b) => b.beatKey === "hook");
-  if (hookBeat && hookBeat.words > 38) {
+  if (scriptStyle === "dokumenter" && hookBeat && hookBeat.words > 38) {
     warnings.push(`Beat 1 (Hook) berisi ${hookBeat.words} kata (target 12–30 kata agar langsung menggigit).`);
+  }
+
+  if (scriptStyle === "cerita_dialog" && dialogue.characterLines === 0 && totalWords > 0) {
+    warnings.push(
+      "Mode Cerita & Dialog aktif, tetapi belum ada baris dialog tokoh (pakai format `> **[NARATOR]:** ...` dan `> **[NAMA_TOKOH]:** ...`)."
+    );
   }
 
   const hasFlashAt = /\bFLASH_AT\b|kilat\s+putih/i.test(content);
@@ -489,26 +640,31 @@ export function analyzeMarkdown(
   const spectacle = evaluateSpectacle(content, durIdeal);
 
   if (!isVoSheet) {
-    if (!facts.present) {
-      errors.push("Tabel Fakta & Sumber tidak ditemukan di bagian atas SCRIPT.md.");
-    } else {
-      if (facts.verified === 0) {
-        errors.push("Tabel Fakta belum memiliki sumber terverifikasi.");
+    if (scriptStyle === "dokumenter") {
+      if (!facts.present) {
+        errors.push("Tabel Fakta & Sumber tidak ditemukan di bagian atas SCRIPT.md.");
+      } else {
+        if (facts.verified === 0) {
+          errors.push("Tabel Fakta belum memiliki sumber terverifikasi.");
+        }
+        if (facts.unsourced.length > 0) {
+          errors.push(`Ada ${facts.unsourced.length} fakta tanpa sumber valid: ${facts.unsourced.slice(0, 3).join("; ")}`);
+        }
+        if (!facts.hasBeat5Fact) {
+          warnings.push("Belum tampak sumber khusus untuk Beat 5 (Lelucon/Ironi) — pastikan lelucon adalah fakta nyata.");
+        }
       }
-      if (facts.unsourced.length > 0) {
-        errors.push(`Ada ${facts.unsourced.length} fakta tanpa sumber valid: ${facts.unsourced.slice(0, 3).join("; ")}`);
-      }
-      if (!facts.hasBeat5Fact) {
-        warnings.push("Belum tampak sumber khusus untuk Beat 5 (Lelucon/Ironi) — pastikan lelucon adalah fakta nyata.");
-      }
+    } else if (facts.present && facts.unsourced.length > 0) {
+      // Optional fact table in Cerita & Dialog (e.g. historical drama): validate if provided
+      warnings.push(`Ada ${facts.unsourced.length} baris di Tabel Fakta tanpa sumber valid: ${facts.unsourced.slice(0, 3).join("; ")}`);
     }
 
-    if (!hasFlashAt) warnings.push("Cue `FLASH_AT` (kilat putih 4 frame setelah Hook) belum ditandai.");
-    if (!hasHening) warnings.push("Cue `HENING` (musik mati 1–1,5 dtk pada punchline Beat 5) belum ditandai.");
+    if (!hasFlashAt) warnings.push("Cue `FLASH_AT` (kilat putih 4 frame setelah Hook/Pembuka) belum ditandai.");
+    if (!hasHening) warnings.push("Cue `HENING` (musik mati 1–1,5 dtk sebelum punchline/twist) belum ditandai.");
 
     if (totalWords > 0 && totalCueWords < Math.max(3, Math.floor(beatStats.length / 2))) {
       warnings.push(
-        `Kata pemicu (\`**kata**\`) di VO masih sedikit (${totalCueWords}). Tandai kata kunci untuk cut/ekspresi/KICKS.`
+        `Kata pemicu (\`**kata**\`) di VO/dialog masih sedikit (${totalCueWords}). Tandai kata kunci untuk cut/ekspresi/KICKS.`
       );
     }
 
@@ -565,29 +721,34 @@ export function analyzeMarkdown(
     }
   }
 
-  const rawVoOnly = sections.map((s) => s.voLines.join(" ")).join(" ");
+  const rawVoOnly = sections
+    .map((s) => s.voLines.map((l) => stripSpeakerPrefixFromLine(l)).join(" "))
+    .join(" ");
   const hardWords = extractHardWords(rawVoOnly);
   const sttHint = hardWords.join(", ");
   const sttCommand = `python scripts/stt.py voice/voice.wav voice/words.json id "${sttHint}"`;
   const status: AnalysisResult["status"] =
     errors.length > 0 ? "FAIL" : warnings.length > 0 ? "PASS_WITH_WARNINGS" : "PASS";
 
-  const beatChecklist = BEAT_PATTERNS.map((def) => {
-    const matched = beatStats.filter((b) => b.beatKey === def.key);
+  const beatChecklist = activePatterns.map((def) => {
+    const matched = sections
+      .map((sec, idx) => ({ sec, stat: beatStats[idx] }))
+      .filter(({ sec }) => (useStoryArcChecklist ? sec.storyKey === def.key : sec.beatKey === def.key));
     return {
       key: def.key,
       num: def.num,
       shortName: def.shortName,
       label: def.label,
       present: matched.length > 0,
-      words: matched.reduce((acc, b) => acc + b.words, 0),
-      estSecIdeal: round1(matched.reduce((acc, b) => acc + b.estSecIdeal, 0)),
+      words: matched.reduce((acc, m) => acc + m.stat.words, 0),
+      estSecIdeal: round1(matched.reduce((acc, m) => acc + m.stat.estSecIdeal, 0)),
     };
   });
 
   return {
     title: meta.title,
     mode: isVoSheet ? "VO_SHEET" : "SCRIPT",
+    scriptStyle,
     status,
     format,
     targetSec,
@@ -603,9 +764,13 @@ export function analyzeMarkdown(
       hasGoldenLight,
       noScreenText,
       under10Min: durIdeal <= MAX_DURATION_SEC,
-      factsVerified: facts.present && facts.verified > 0 && facts.unsourced.length === 0,
+      factsVerified:
+        scriptStyle === "cerita_dialog"
+          ? !facts.present || (facts.verified > 0 && facts.unsourced.length === 0)
+          : facts.present && facts.verified > 0 && facts.unsourced.length === 0,
     },
     spectacle,
+    dialogue,
     facts,
     beatChecklist,
     beats: beatStats,
@@ -634,13 +799,124 @@ export function buildStarterScript(opts: {
   format: "9:16" | "16:9";
   targetSec: number;
   language?: string;
+  scriptStyle?: ScriptStyle;
+  storyGenre?: string;
+  charactersText?: string;
 }): string {
   const lang = opts.language || "Indonesia";
   const isLong = opts.targetSec > 150;
+  const style: ScriptStyle = opts.scriptStyle || "dokumenter";
+
+  if (style === "cerita_dialog") {
+    const genre = opts.storyGenre?.trim() || "Komedi / Petualangan";
+    const parsedChars = (opts.charactersText || "")
+      .split(/[,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const m = entry.match(/^([^(–-]+)(?:\(([^)]+)\))?/);
+        return {
+          name: normalizeSpeakerName(m?.[1] || entry).slice(0, 18) || "TOKOH",
+          note: m?.[2]?.trim() || "Karakter ekspresif",
+        };
+      });
+    const char1 = parsedChars[0]?.name || "BUDI";
+    const char1Note = parsedChars[0]?.note || "Antusias, nekat, cepat bicara";
+    const char2 = parsedChars[1]?.name || "SITI";
+    const char2Note = parsedChars[1]?.note || "Cerdas, skeptis, jernih";
+    const struktur = isLong ? "3 Babak (Cerita Panjang · Multi-Speaker)" : "5 Adegan (Cerita & Dialog)";
+
+    return `# Naskah 3D Stickman: ${opts.title}
+
+- **Slug Proyek:** \`${opts.slug}\`
+- **Jenis Naskah:** \`Cerita & Dialog\`
+- **Genre:** \`${genre}\`
+- **Format:** \`${opts.format}\`
+- **Target Durasi:** \`${Math.round(opts.targetSec)} detik\`
+- **Bahasa VO:** \`${lang}\`
+- **Struktur:** \`${struktur}\`
+
+---
+
+## 1. Premis & Daftar Pengisi Suara (Multi-Speaker Gemini TTS)
+
+| Pembicara | Peran & Gaya Bicara | Suara Gemini TTS |
+| :--- | :--- | :--- |
+| \`NARATOR\` | Pencerita hangat, ritmis, deadpan saat punchline | \`Charon\` |
+| \`${char1}\` | ${char1Note} | \`Puck\` |
+| \`${char2}\` | ${char2Note} | \`Kore\` |
+
+---
+
+## 2. Blueprint Produksi & Desain Karakter Anti-Monoton
+
+### A. Set 3D & Skala Dunia
+1. **Set A (\`lapangan_utama\` — Outdoor Skala Megah, \`day\`):** Langit biru + awan + horizon kampung/kota + \`FOREGROUND\` pagar/meja dekat lensa + area kerumunan 40+ warga (\`diverseFolk\`).
+2. **Set B (\`lokasi_konflik\` — Arena Eskalasi & Klimaks, \`day\`/\`golden\`):** Properti hero kinetik besar dengan bukaan ke langit luas.
+
+### B. Daftar Tokoh (\`toon.ts\` v2.0)
+| Tokoh | Build & Scale | Rambut / Topi (\`Outfit.hat\`) | Pakaian (\`Outfit.style\`) | Aksesoris & Prop |
+| :--- | :--- | :--- | :--- | :--- |
+| \`${char1}\` | \`adult\` · \`1.02\` | \`hair_spiky\` cokelat tua | \`style: hoodie\` oranye \`#f08a2c\` | \`bandaid\`, pegang \`remote\` |
+| \`${char2}\` | \`adult\` · \`0.95\` | \`hair_ponytail\` hitam | \`style: lab_coat\` putih \`#ece6da\` | \`glasses_round\`, pegang \`clipboard\` |
+| \`Kerumunan (40+ orang)\` | \`diverseFolk(v, "modern")\` | Acak beragam | 10 warna kontras + \`SKINS\` | Bereaksi \`cheer\`/\`shock\` |
+
+---
+
+## 3. Naskah Cerita, Dialog & Storyboard Shot-by-Shot
+
+> **Konvensi:** Gunakan \`> **[NARATOR]:** ...\` untuk narasi dan \`> **[NAMA_TOKOH]:** ...\` untuk dialog karakter. Kata **tebal** adalah kata pemicu cut/ekspresi/\`KICKS\`.
+
+### Adegan 1: Pembuka & Hook
+> **[NARATOR]:** Pagi itu langit masih biru cerah... sampai sebuah **percobaan nekat** menyala di tengah lapangan. [jeda 0.4s]
+> **[${char1}]:** Mundur semua! Hitunganku kali ini **seratus persen** akurat!
+
+- **Shot 1 (0–4 s · \`day\` · Worm's-Eye Close-Up):** \`DOF: 14 px\`, \`pushK\`, \`roll: -0.035\`, objek \`FOREGROUND\` → properti hero bergetar dengan \`fxSmoke\`.
+- **Shot 2 (4–8 s · \`day\` · Wide Reveal + \`FLASH_AT\`):** \`cut\` ke \`${char1}\` berekspresi \`grin\` mengangkat \`remote\` + \`fxSpeedLines\` + **\`FLASH_AT\`** (kilat putih 4 frame).
+
+### Adegan 2: Perkenalan & Latar
+> **[${char2}]:** (${char2Note}) Kemarin kamu juga bilang begitu sebelum atap warung **terbang** ke sebelah!
+> **[${char1}]:** Itu cuma salah baut! Sekarang sudah kuikat pakai **tiga lapis** lakban! [jeda 0.3s]
+
+- **Shot 3 (8–14 s · \`day\` · Aerial Crane Sweep):** \`DOF: 0\` menampilkan lapangan luas & kerumunan 40+ warga (\`diverseFolk\`) menonton dari kejauhan.
+- **Shot 4 (14–20 s · \`day\` · Two-Shot Dialog):** \`cut\` bolak-balik \`${char2}\` (\`stern\`, menunjuk \`clipboard\`) ↔ \`${char1}\` (\`grin\`, \`arms: point\`).
+
+### Adegan 3: Konflik & Eskalasi
+> **[NARATOR]:** Tombol merah ditekan, dan mesin pun berputar makin **kencang** tak terkendali! [jeda 0.4s]
+> **[${char2}]:** Tunggu—kenapa asapnya warna **ungu**?!
+> **[${char1}]:** Eee... mungkin itu fitur **bonus**?!
+
+- **Shot 5 (20–28 s · \`day\` · Tracking Dolly + \`KICKS\`):** \`cut\` + **\`KICKS\`**, \`fxSmoke\` + \`fxSpeedLines\` + \`fxSweat\`, properti hero berputar liar.
+- **Shot 6 (28–36 s · \`day\` · Punch Cut Reaksi):** \`roll: +0.04\`, kerumunan \`nervous\`, \`${char1}\` tersenyum canggung (\`whistle\`).
+
+### Adegan 4: Klimaks & Puncak
+> **[NARATOR]:** Dalam tiga detik, semua rencana rapi berubah menjadi **kembang api** raksasa! [jeda 0.5s]
+> **[${char1}]:** LARI! SELAMATKAN **SANDAL** MASING-MASING! [jeda 0.6s]
+
+- **Shot 7 (36–46 s · \`golden\` · \`XFADE 10f\` Multi-Hit \`KICKS\`):** Ledakan komedi dengan kombo \`fxExplosion\` + \`fxDebris\` + \`fxHatFly\` + \`fxPaperFly\`, semua tokoh \`shock\` / \`fall\`, \`tuba\` fall + \`cymbal\`.
+
+### Adegan 5: Resolusi & Penutup
+> **[NARATOR]:** [jeda 1.2s — HENING] Hebatnya, tidak ada satu pun yang terluka. [jeda 0.4s]
+> **[${char2}]:** Jadi... besok kita bikin **versi duanya**?
+> **[${char1}]:** Tentu saja! Kali ini pakai **lima lapis** lakban! [jeda 0.8s]
+
+- **Shot 8 (46–56 s · \`golden\` · Deadpan Flat Hold):** \`HENING 1.2s\` total, semua tokoh \`dazed\` + \`fxStars\` + \`shrug\`.
+- **Shot 9 (56–70 s · \`day\` · Grand Crane Pull-Out):** \`XFADE 12f\` ke \`day\` cerah, kerumunan bersorak (\`cheer\`, \`fxConfetti\`), kamera \`glide\` crane naik menjauh ke langit luas.
+
+---
+
+## 5. Kontrak Produksi untuk \`3d-stickman\`
+- **Multi-Speaker & Lip-Sync:** Gunakan \`voice/voice.wav\` + \`voice/dialogue_timeline.json\` untuk mengarahkan cut kamera & animasi mulut/gestur tokoh yang sedang berbicara.
+- **Karakter Anti-Monoton:** Terapkan \`Outfit.hat\`, \`Outfit.style\`, aksesoris wajah, \`prop\`, dan \`diverseFolk()\` dari \`toon.ts\` v2.0.
+- **Efek & Kamera:** Pakai kombo \`fxSmoke\`, \`fxSpeedLines\`, \`fxSweat\`, \`fxExplosion\`, \`fxDebris\`, \`fxHatFly\`, \`fxConfetti\`, \`FLASH_AT\`, \`XFADE\`, \`KICKS\`, dan \`HENING 1.2s\`.
+`;
+  }
+
   const struktur = isLong ? "3 Babak (Video Panjang)" : "1 Babak (8 Beat)";
   return `# Naskah 3D Stickman: ${opts.title}
 
 - **Slug Proyek:** \`${opts.slug}\`
+- **Jenis Naskah:** \`Dokumenter (1 Narator)\`
 - **Format:** \`${opts.format}\`
 - **Target Durasi:** \`${Math.round(opts.targetSec)} detik\`
 - **Bahasa VO:** \`${lang}\`
@@ -702,13 +978,38 @@ export function buildStarterScript(opts: {
 `;
 }
 
-export function buildStarterVoSheet(opts: { title: string; targetSec: number; extractedVo?: string; sttCommand?: string }): string {
+export function buildStarterVoSheet(opts: {
+  title: string;
+  targetSec: number;
+  extractedVo?: string;
+  sttCommand?: string;
+  scriptStyle?: ScriptStyle;
+  speakerVoiceMap?: Record<string, string>;
+}): string {
   const wordsTarget = Math.round(opts.targetSec * 3.0);
+  const isDialogue =
+    opts.scriptStyle === "cerita_dialog" ||
+    (opts.speakerVoiceMap && Object.keys(opts.speakerVoiceMap).length >= 2);
+
+  const speakerTable =
+    isDialogue && opts.speakerVoiceMap && Object.keys(opts.speakerVoiceMap).length > 0
+      ? `\n## Daftar Pengisi Suara (Multi-Speaker)\n| Pembicara | Suara Gemini TTS |\n| :--- | :--- |\n${Object.entries(
+          opts.speakerVoiceMap
+        )
+          .map(([spk, v]) => `| \`${spk}\` | \`${v}\` |`)
+          .join("\n")}\n`
+      : "";
+
+  const gayaBaca = isDialogue
+    ? "Multi-speaker (Narator + Dialog Tokoh). Setiap baris memakai tag `[NAMA_PEMBICARA]:` agar Gemini TTS otomatis memakai suara berbeda & menghasilkan `voice/dialogue_timeline.json`."
+    : "Satu nada bercerita yang jernih, ritmis, sedikit datar saat punchline. Simpan sebagai `voice/voice.wav`.";
+
   return `# Lembar Rekam VO: ${opts.title}
 
+- **Jenis Naskah:** \`${isDialogue ? "Cerita & Dialog" : "Dokumenter (1 Narator)"}\`
 - **Target Durasi:** \`${Math.round(opts.targetSec)} detik\` (~\`${wordsTarget}\` kata @ 3,0 kata/detik)
-- **Gaya Baca:** Satu nada bercerita yang jernih, ritmis, sedikit datar saat punchline. Simpan sebagai \`voice/voice.wav\`.
-
+- **Gaya Baca:** ${gayaBaca}
+${speakerTable}
 ## Perintah \`stt.py\` Siap Pakai
 \`\`\`bash
 ${opts.sttCommand || 'python scripts/stt.py voice/voice.wav voice/words.json id ""'}
@@ -718,6 +1019,6 @@ ${opts.sttCommand || 'python scripts/stt.py voice/voice.wav voice/words.json id 
 
 ## Teks VO Siap Baca
 
-${opts.extractedVo || "### [Beat 1 — Hook]\nTulis teks VO bersih di sini."}
+${opts.extractedVo || (isDialogue ? "### [Adegan 1 — Pembuka]\n[NARATOR]: Tulis narasi di sini.\n[BUDI]: Tulis dialog tokoh di sini!" : "### [Beat 1 — Hook]\nTulis teks VO bersih di sini.")}
 `;
 }

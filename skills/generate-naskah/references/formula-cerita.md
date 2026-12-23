@@ -73,5 +73,6 @@ ke babak berikutnya, sambil mengganti pencahayaan `day` ↔ `golden` antar-babak
   (`ORCON`, `NASA`, `UNESCO`) ditulis *Title Case* (`Orcon`, `Nasa`, `Unesco`) pada bagian *Teks
   VO Siap Baca* agar TTS tidak mengejanya per huruf; singkatan yang memang dieja (`AS`, `B.F.`,
   `FBI`) tetap kapital/bertitik.
-- **Satu suara narator:** Reaksi tokoh dan kerumunan disampaikan lewat ekspresi, gestur, `fx*`,
-  dan SFX kerumunan (`whoa`, `oof`, `gasp`, `babble`, `hurrah`).
+- **Pemilihan Mode Suara (1 Narator vs Multi-Speaker Dialog):**
+  - **Mode Dokumenter (1 Narator):** Reaksi tokoh dan kerumunan disampaikan lewat ekspresi, gestur, `fx*`, dan SFX kerumunan (`whoa`, `oof`, `gasp`, `babble`, `hurrah`).
+  - **Mode Cerita & Dialog (Narator + Multi-Tokoh):** Gunakan tag pembicara `**[NARATOR]:** ...` dan `**[NAMA_TOKOH]:** (emosi opsional) ...` untuk setiap pergantian suara. Alur dapat memakai **5 Adegan** (*Adegan 1: Pembuka & Hook* → *Adegan 2: Perkenalan & Latar* → *Adegan 3: Konflik & Eskalasi* → *Adegan 4: Klimaks & Puncak* → *Adegan 5: Resolusi & Penutup*), memadukan *Two-Shot* / *Shot-Reverse-Shot* reaksi tokoh dengan aksi outdoor skala 3D, `FLASH_AT`, `KICKS`, dan `HENING 1.2s` sebelum punchline/twist. Gemini TTS otomatis mensintesis setiap pembicara dengan suara berbeda + membuat `voice/dialogue_timeline.json` untuk lip-sync & cut kamera!

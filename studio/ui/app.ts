@@ -1,12 +1,16 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from "@modelcontextprotocol/ext-apps";
 import { z } from "zod/v4";
-import { ENGINE_CATALOG, NICHE_OPTIONS, TOPIC_PRESETS } from "./catalog.ts";
+import { ENGINE_CATALOG, NICHE_OPTIONS, STORY_GENRE_OPTIONS, STORY_PRESETS, TOPIC_PRESETS } from "./catalog.ts";
+
+type ScriptStyle = "dokumenter" | "cerita_dialog";
 
 interface ProjectSummary {
   dir: string;
   slug: string;
   title: string;
   format: "9:16" | "16:9";
+  scriptStyle?: ScriptStyle;
+  speakerCount?: number;
   status: "PASS" | "PASS_WITH_WARNINGS" | "FAIL";
   words: number;
   estSecIdeal: number;
@@ -15,6 +19,23 @@ interface ProjectSummary {
   updatedAt: number;
   scriptUri: string;
   voUri: string | null;
+}
+
+interface SpeakerStat {
+  name: string;
+  lines: number;
+  words: number;
+  suggestedVoice: string;
+  isNarrator: boolean;
+}
+
+interface DialogueMetrics {
+  isMultiSpeaker: boolean;
+  speakers: SpeakerStat[];
+  totalDialogueLines: number;
+  narratorLines: number;
+  characterLines: number;
+  speakerVoiceMap: Record<string, string>;
 }
 
 interface SpectacleMetrics {
@@ -34,6 +55,7 @@ interface SpectacleMetrics {
 interface AnalysisResult {
   title: string;
   mode: "SCRIPT" | "VO_SHEET";
+  scriptStyle?: ScriptStyle;
   status: "PASS" | "PASS_WITH_WARNINGS" | "FAIL";
   format: "9:16" | "16:9";
   targetSec: number | null;
@@ -52,6 +74,7 @@ interface AnalysisResult {
     factsVerified: boolean;
   };
   spectacle?: SpectacleMetrics;
+  dialogue?: DialogueMetrics;
   facts: { present: boolean; total: number; verified: number; unsourced: string[]; hasBeat5Fact: boolean };
   beatChecklist: Array<{
     key: string;
@@ -97,6 +120,9 @@ interface ActiveProject {
 
 interface DraftForm {
   mode: "generate" | "ide" | "bedah";
+  scriptStyle: ScriptStyle;
+  storyGenre: string;
+  charactersText: string;
   topic: string;
   format: "9:16" | "16:9";
   targetSec: number;
@@ -117,6 +143,8 @@ interface TtsConfig {
   mode: "precise_pauses" | "single_pass";
   speedMode: "1.0" | "1.08" | "1.15";
   styleInstruction: string;
+  speakerVoices: Record<string, string>;
+  speakerStyles: Record<string, string>;
 }
 
 interface ApiKeyStatus {
@@ -154,6 +182,9 @@ const state = {
   liveAnalysis: null as AnalysisResult | null,
   draftForm: {
     mode: "generate",
+    scriptStyle: "dokumenter",
+    storyGenre: "Komedi & Slapstick",
+    charactersText: "",
     topic: "",
     format: "9:16",
     targetSec: 90,
@@ -174,6 +205,8 @@ const state = {
     speedMode: "1.0",
     styleInstruction:
       "natural, lively Indonesian storyteller, clear articulation, steady calm volume, tight conversational flow, dry deadpan delivery on irony, no theatrical word-stretching",
+    speakerVoices: {},
+    speakerStyles: {},
   } as TtsConfig,
   apiKeyStatus: { hasApiKey: false, source: "none", maskedKey: "" } as ApiKeyStatus,
   apiKeyInput: "",
@@ -184,6 +217,7 @@ const state = {
   ttsError: null as string | null,
   sampleAudioUrl: null as string | null,
   sampleDurationSec: 0,
+  sampleVoiceLabel: "",
   projectAudioUrl: null as string | null,
   projectAudioDir: null as string | null,
   audioLoading: false,
@@ -210,7 +244,7 @@ let formSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let prompterRaf: number | null = null;
 let prompterLastTs = 0;
 
-const app = new App({ name: "3D Stickman Naskah Studio", version: "2.0.1" }, {});
+const app = new App({ name: "3D Stickman Naskah Studio", version: "2.1.0" }, {});
 
 const IS_STANDALONE_WEB = (() => {
   try {
@@ -313,9 +347,39 @@ function effectiveTtsModel(): string {
     : state.ttsConfig.model;
 }
 
+function getEffectiveSpeakerVoice(speakerName: string): string {
+  const key = speakerName.trim().toUpperCase();
+  const explicit = state.ttsConfig.speakerVoices?.[key];
+  if (explicit) return explicit;
+  const fromAnalysis = state.liveAnalysis?.dialogue?.speakerVoiceMap?.[key];
+  if (fromAnalysis) return fromAnalysis;
+  if (key === "NARATOR" || key === "NARRATOR") return state.ttsConfig.voiceName || "Charon";
+  return "Puck";
+}
+
+function getActiveSpeakerVoiceMap(): Record<string, string> {
+  const map: Record<string, string> = { ...(state.ttsConfig.speakerVoices || {}) };
+  const speakers = state.liveAnalysis?.dialogue?.speakers ?? [];
+  for (const sp of speakers) {
+    map[sp.name] = getEffectiveSpeakerVoice(sp.name);
+  }
+  return map;
+}
+
 function buildGeneratedPrompt(): string {
   const f = state.draftForm;
+  const isStory = f.scriptStyle === "cerita_dialog";
+
   if (f.mode === "ide") {
+    if (isStory) {
+      return [
+        `Gunakan skill ide-topik (v2.1 — Mode Cerita & Dialog) dari plugin 3d-stickman-naskah.`,
+        `Carikan ${f.ideaCount} ide cerita orisinal / dramatisasi dengan **Narator + Dialog Antar-Tokoh** yang seru, kocak/dramatis, dan eksplosif secara visual di dunia 3D Stickman.`,
+        `- Genre cerita: ${f.storyGenre || "Komedi & Slapstick"}`,
+        `- Format target: ${f.format} (${f.format === "9:16" ? "Shorts/Reels/TikTok, ~60-90 detik" : "YouTube landscape, 3-10 menit"})`,
+        `Untuk setiap ide, tampilkan: Judul & Premis, 2–3 Tokoh Utama (watak + siluet berbeda + saran suara Gemini TTS), Draf Hook + 2–3 baris contoh dialog seru, Momen "WAH" 3D & Panggung Outdoor, Klimaks Kombo fx*, dan Twist Penutup.`,
+      ].join("\n");
+    }
     const activeNiche =
       f.niche.startsWith("Kustom") && f.customNiche.trim() ? f.customNiche.trim() : f.niche;
     return [
@@ -329,10 +393,10 @@ function buildGeneratedPrompt(): string {
 
   if (f.mode === "bedah") {
     const modeLabel = f.voLocked
-      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO, hanya upgrade ke storyboard Shot-by-Shot v2.0, skala outdoor, desain karakter anti-monoton [ext: hatOn/outfit/face/prop], kombo fx* & KICKS, dan Kontrak Produksi 3d-stickman di SCRIPT.md)"
-      : "Mode B — Draft naskah boleh dipoles dan di-upgrade penuh ke standar v2.0 (Shot-by-Shot 18+ shot, karakter anti-monoton, kombo fx* & KICKS, fakta bersumber, Kontrak Produksi) ke SCRIPT.md & VO_SHEET.md";
+      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO/dialog, hanya upgrade ke storyboard Shot-by-Shot v2.0, skala outdoor, desain karakter anti-monoton, kombo fx* & KICKS, dan Kontrak Produksi 3d-stickman di SCRIPT.md)"
+      : "Mode B — Draft naskah boleh dipoles dan di-upgrade penuh ke standar v2.1 (Shot-by-Shot 18+ shot, karakter anti-monoton, kombo fx* & KICKS, mendukung 1 Narator maupun Cerita & Dialog multi-speaker `[NARATOR]:` / `[TOKOH]:`, dan Kontrak Produksi) ke SCRIPT.md & VO_SHEET.md";
     return [
-      `Gunakan skill bedah-naskah (v2.0) dari plugin 3d-stickman-naskah.`,
+      `Gunakan skill bedah-naskah (v2.1) dari plugin 3d-stickman-naskah.`,
       `- Mode: ${modeLabel}`,
       `- Format target: ${f.format}`,
       f.folderBase ? `- Folder proyek: ${f.folderBase}` : "",
@@ -348,18 +412,42 @@ function buildGeneratedPrompt(): string {
   }
 
   const est = computePacingEstimate(f.targetSec, f.format);
-  const topicText = f.topic.trim() || "Kegagalan Jembatan Tacoma Narrows 1940";
   const targetDirNote = f.folderBase.trim()
     ? `Simpan SCRIPT.md dan VO_SHEET.md di subfolder proyek di dalam "${f.folderBase.trim()}".`
     : `Simpan SCRIPT.md dan VO_SHEET.md di folder proyek baru yang rapi.`;
+
+  if (isStory) {
+    const storyTopic = f.topic.trim() || STORY_PRESETS[0];
+    const isHistoricalDrama = /kisah\s+nyata/i.test(f.storyGenre || "");
+    return [
+      `Gunakan skill generate-naskah (Mode Cerita & Dialog — Narator + Multi-Tokoh) dari plugin 3d-stickman-naskah.`,
+      `Buatkan naskah cerita kartun 3D Stickman lengkap (SCRIPT.md Shot-by-Shot + VO_SHEET.md Multi-Speaker) untuk premis: "${storyTopic}".`,
+      `- Jenis Naskah: Cerita & Dialog (Narator + Dialog Antar-Tokoh)`,
+      `- Genre: ${f.storyGenre || "Komedi & Slapstick"}`,
+      f.charactersText.trim() ? `- Daftar tokoh yang diinginkan: ${f.charactersText.trim()}` : `- Tokoh: rancang 2–4 karakter unik berkontras watak & siluet (+ Narator)`,
+      `- Format: ${f.format}`,
+      `- Target durasi: ${Math.round(f.targetSec)} detik (~${est.wordsIdeal} kata, minimal ${est.estShots} shot bernomor, ${est.chapters > 1 ? `${est.chapters} babak untuk bab1..bab${est.chapters}.ts` : "5 Adegan alur cerita: Pembuka/Hook → Perkenalan → Konflik/Eskalasi → Klimaks → Resolusi/Twist"})`,
+      `- Bahasa VO & Dialog: ${f.language}`,
+      `- Gaya & nuansa: ${f.tone}`,
+      `- Format Dialog Wajib: tulis metadata \`- **Jenis Naskah:** \`Cerita & Dialog\`\`, sertakan Tabel Pengisi Suara (Pembicara + Peran + Suara Gemini TTS berbeda seperti Charon, Puck, Kore, Fenrir, Aoede), dan tulis setiap baris lisan dalam blockquote dengan tag pembicara \`> **[NARATOR]:** ...\` serta \`> **[NAMA_TOKOH]:** (emosi opsional) ...\` agar langsung bisa di-generate Multi-Speaker Gemini TTS beserta \`voice/dialogue_timeline.json\`.`,
+      `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth, reaction shot bolak-balik saat tokoh berdialog, desain karakter ANTI-MONOTON (rambut/topi \`Outfit.hat\`, pakaian \`Outfit.style\`, aksesoris wajah/tangan berbeda + kerumunan \`diverseFolk\`), kombo 5+ efek \`fx*\`, 4+ \`KICKS\`, \`FLASH_AT\`, \`HENING 1.2s\`, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
+      isHistoricalDrama
+        ? `- Karena bergenre Kisah Nyata Berdialog, verifikasi fakta historisnya lewat riset web dan cantumkan di Tabel Fakta.`
+        : `- Cerita fiksi/orisinal: tidak perlu memaksakan Tabel Fakta sejarah, fokus pada alur cerita, dialog tajam/natural, dan aksi visual heboh.`,
+      `- ${targetDirNote}`,
+      `Validasi dengan analyze_script.ts hingga PASS + Skor Visual ≥ 75/100, lalu panggil tool open_studio dengan projectDir proyek tersebut.`,
+    ].join("\n");
+  }
+
+  const topicText = f.topic.trim() || "Kegagalan Jembatan Tacoma Narrows 1940";
   return [
-    `Gunakan skill generate-naskah (v2.0 Cinematic Spectacle) dari plugin 3d-stickman-naskah.`,
+    `Gunakan skill generate-naskah (v2.0 Cinematic Spectacle — Dokumenter 1 Narator) dari plugin 3d-stickman-naskah.`,
     `Buatkan naskah 3D Stickman lengkap (SCRIPT.md Shot-by-Shot Director's Blueprint + VO_SHEET.md) untuk topik: "${topicText}".`,
     `- Format: ${f.format}`,
     `- Target durasi: ${Math.round(f.targetSec)} detik (~${est.wordsIdeal} kata, minimal ${est.estShots} shot bernomor, ${est.chapters > 1 ? `${est.chapters} babak untuk bab1..bab${est.chapters}.ts` : "1 babak penuh 8 beat"})`,
     `- Bahasa VO: ${f.language}`,
     `- Gaya & nuansa: ${f.tone}`,
-    `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth (FOREGROUND + Hero kinetik pose(state) + kerumunan/horizon), desain karakter ANTI-MONOTON (rambut/topi [ext: hatOn], pakaian [ext: outfit], aksesoris wajah/tangan [ext: face/prop] berbeda di tiap tokoh & kerumunan beragam), kombo 5+ efek kustom fx* & 4+ KICKS, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
+    `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth (FOREGROUND + Hero kinetik pose(state) + kerumunan/horizon), desain karakter ANTI-MONOTON (rambut/topi \`Outfit.hat\`, pakaian \`Outfit.style\`, aksesoris wajah/tangan berbeda di tiap tokoh & kerumunan \`diverseFolk\`), kombo 5+ efek \`fx*\` & 4+ \`KICKS\`, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
     `- ${targetDirNote}`,
     `Pastikan semua fakta & lelucon Beat 5 diverifikasi lewat riset web, validasi dengan analyze_script.ts hingga PASS + Skor Visual ≥ 75/100, lalu panggil tool open_studio dengan projectDir proyek tersebut.`,
   ].join("\n");
@@ -384,7 +472,19 @@ function applyPayload(data: Record<string, unknown> | undefined) {
     state.draftForm = { ...state.draftForm, ...(data.draftForm as Partial<DraftForm>) };
   }
   if (data.ttsConfig && typeof data.ttsConfig === "object") {
-    state.ttsConfig = { ...state.ttsConfig, ...(data.ttsConfig as Partial<TtsConfig>) };
+    const incoming = data.ttsConfig as Partial<TtsConfig>;
+    state.ttsConfig = {
+      ...state.ttsConfig,
+      ...incoming,
+      speakerVoices: {
+        ...(state.ttsConfig.speakerVoices || {}),
+        ...(incoming.speakerVoices || {}),
+      },
+      speakerStyles: {
+        ...(state.ttsConfig.speakerStyles || {}),
+        ...(incoming.speakerStyles || {}),
+      },
+    };
   }
   if (data.apiKeyStatus && typeof data.apiKeyStatus === "object") {
     state.apiKeyStatus = data.apiKeyStatus as ApiKeyStatus;
@@ -559,17 +659,24 @@ async function loadProjectWavBlob(projectDir: string) {
   }
 }
 
-async function testTtsVoice() {
+async function testTtsVoice(voiceOverride?: string, speakerLabel?: string, styleOverride?: string) {
   if (!state.canServerTools || state.ttsBusy) return;
+  const targetVoice = voiceOverride || state.ttsConfig.voiceName;
+  const targetStyle = styleOverride?.trim() || state.ttsConfig.styleInstruction;
+  const label = speakerLabel ? `${speakerLabel} (${targetVoice})` : targetVoice;
+  const sampleText = speakerLabel && speakerLabel !== "NARATOR"
+    ? `Halo! Aku ${speakerLabel}. Tenang saja, rencanaku kali ini pasti berhasil seratus persen!`
+    : undefined;
   state.ttsBusy = true;
-  state.ttsBusyText = `Menguji suara ${state.ttsConfig.voiceName} (${effectiveTtsModel()})...`;
+  state.ttsBusyText = `Menguji suara ${label} (${effectiveTtsModel()})...`;
   state.ttsError = null;
   render();
   try {
     const res = await callBackendTool("app_test_tts_voice", {
       model: effectiveTtsModel(),
-      voiceName: state.ttsConfig.voiceName,
-      styleInstruction: state.ttsConfig.styleInstruction,
+      voiceName: targetVoice,
+      sampleText,
+      styleInstruction: targetStyle,
     });
     if (res.isError) {
       const msg = (res.content as Array<{ text?: string }>)?.[0]?.text || "Gagal tes suara Gemini TTS";
@@ -580,10 +687,11 @@ async function testTtsVoice() {
     const blob = new Blob([base64ToUint8Array(sc.wavBase64)], { type: "audio/wav" });
     state.sampleAudioUrl = URL.createObjectURL(blob);
     state.sampleDurationSec = sc.durationSec;
+    state.sampleVoiceLabel = label;
     toast(
       sc.fallbackFrom
         ? `Sampel siap (${sc.durationSec} dtk · fallback ke ${sc.model})`
-        : `Sampel ${state.ttsConfig.voiceName} siap (${sc.durationSec} dtk)!`
+        : `Sampel ${label} siap (${sc.durationSec} dtk)!`
     );
   } catch (err) {
     state.ttsError = err instanceof Error ? err.message : String(err);
@@ -597,8 +705,13 @@ async function testTtsVoice() {
 
 async function generateFullVo() {
   if (!state.canServerTools || state.ttsBusy || !state.activeProject) return;
+  const isMulti = Boolean(state.liveAnalysis?.dialogue?.isMultiSpeaker);
+  const speakerVoices = getActiveSpeakerVoiceMap();
+  const speakerCount = state.liveAnalysis?.dialogue?.speakers?.length ?? 0;
   state.ttsBusy = true;
-  state.ttsBusyText = `Menghasilkan voice/voice.wav dengan ${effectiveTtsModel()} (${state.ttsConfig.voiceName})...`;
+  state.ttsBusyText = isMulti
+    ? `Menghasilkan voice/voice.wav Multi-Speaker (${speakerCount} pembicara) dengan ${effectiveTtsModel()}...`
+    : `Menghasilkan voice/voice.wav dengan ${effectiveTtsModel()} (${state.ttsConfig.voiceName})...`;
   state.ttsError = null;
   render();
   try {
@@ -609,13 +722,23 @@ async function generateFullVo() {
       mode: state.ttsConfig.mode,
       speedMode: state.ttsConfig.speedMode || "1.0",
       styleInstruction: state.ttsConfig.styleInstruction,
+      speakerVoices,
+      speakerStyles: state.ttsConfig.speakerStyles || {},
     });
     if (res.isError) {
       const msg = (res.content as Array<{ text?: string }>)?.[0]?.text || "Gagal generate VO Gemini TTS";
       throw new Error(msg);
     }
     const sc = res.structuredContent as {
-      result?: { durationSec: number; frames30fps: number; segmentsCount: number; model?: string; fallbackFrom?: string };
+      result?: {
+        durationSec: number;
+        frames30fps: number;
+        segmentsCount: number;
+        model?: string;
+        fallbackFrom?: string;
+        isMultiSpeaker?: boolean;
+        speakersUsed?: Array<{ speaker: string; voiceName: string; lines: number }>;
+      };
       activeProject?: ActiveProject;
       projects?: ProjectSummary[];
     };
@@ -626,7 +749,10 @@ async function generateFullVo() {
     if (sc.projects) state.projects = sc.projects;
     const dur = sc.result?.durationSec ?? 0;
     const fb = sc.result?.fallbackFrom ? ` (fallback ke ${sc.result.model})` : "";
-    toast(`VO AI selesai (${dur} detik${fb}) → voice/voice.wav!`);
+    const multiTxt = sc.result?.isMultiSpeaker
+      ? ` · ${sc.result.speakersUsed?.length ?? speakerCount} pembicara + timeline`
+      : "";
+    toast(`VO AI selesai (${dur} detik${multiTxt}${fb}) → voice/voice.wav!`);
     state.ttsBusy = false;
     state.ttsBusyText = "";
     render();
@@ -743,12 +869,16 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
     ? "⚡ Salin Prompt Upgrade Visual & QA"
     : "📋 Salin Prompt Perbaikan QA";
 
+  const isStoryStyle = qa.scriptStyle === "cerita_dialog";
+  const dlg = qa.dialogue;
+
   return `
     <div class="card">
       <div class="card-header">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="badge ${badgeClass}">${statusLabel}</span>
           <span class="badge info">${esc(qa.format)}</span>
+          <span class="badge ${isStoryStyle ? "ok" : "info"}">${isStoryStyle ? `🎭 Cerita & Dialog${dlg && dlg.speakers.length > 0 ? ` (${dlg.speakers.length} suara)` : ""}` : "🎙 Dokumenter (1 Narator)"}</span>
           <span class="muted">${qa.babakCount > 1 ? `${qa.babakCount} Babak` : "1 Babak"}</span>
         </div>
         <div class="actions">
@@ -768,7 +898,7 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
 
       <div class="grid-4">
         <div class="kpi-box">
-          <div class="kpi-label">Kata VO</div>
+          <div class="kpi-label">Kata VO / Dialog</div>
           <div class="kpi-value">${qa.totalWords} <span class="muted">kata</span></div>
           <div class="kpi-sub">Jeda ${qa.totalPausesSec}s · ${qa.totalCueWords} kata pemicu</div>
         </div>
@@ -782,15 +912,39 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
           <div class="kpi-value">${qa.frames30fps.ideal.toLocaleString("id-ID")} <span class="muted">f</span></div>
           <div class="progress-track"><div class="progress-fill ${pctClass}" style="width:${Math.max(3, pct)}%"></div></div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Fakta & Sumber</div>
-          <div class="kpi-value">${qa.facts.verified}/${qa.facts.total}</div>
-          <div class="kpi-sub">${qa.facts.hasBeat5Fact ? "Sumber Beat 5 ada" : "Cek sumber Beat 5"}</div>
-        </div>
+        ${
+          isStoryStyle && !qa.facts.present
+            ? `<div class="kpi-box">
+                <div class="kpi-label">Pembicara & Dialog</div>
+                <div class="kpi-value">${dlg?.speakers.length ?? 0} <span class="muted">suara</span></div>
+                <div class="kpi-sub">${dlg?.narratorLines ?? 0} narasi · ${dlg?.characterLines ?? 0} dialog tokoh</div>
+              </div>`
+            : `<div class="kpi-box">
+                <div class="kpi-label">Fakta & Sumber</div>
+                <div class="kpi-value">${qa.facts.verified}/${qa.facts.total}</div>
+                <div class="kpi-sub">${qa.facts.hasBeat5Fact ? "Sumber Beat 5 ada" : "Cek sumber Beat 5"}</div>
+              </div>`
+        }
       </div>
 
+      ${
+        dlg && dlg.speakers.length > 0
+          ? `<div style="margin-top:9px;">
+              <div class="kpi-label" style="margin-bottom:5px;">Cast Pembicara Terdeteksi (Multi-Speaker)</div>
+              <div class="chips">
+                ${dlg.speakers
+                  .map(
+                    (s, i) =>
+                      `<span class="speaker-tag ${s.isNarrator ? "narrator" : `char-${(i % 3) + 1}`}">${esc(s.name)} · ${s.lines} baris (${s.words}k) → ${esc(getEffectiveSpeakerVoice(s.name))}</span>`
+                  )
+                  .join("")}
+              </div>
+            </div>`
+          : ""
+      }
+
       <div style="margin-top:11px;">
-        <div class="kpi-label" style="margin-bottom:6px;">Checklist Formula 8-Beat</div>
+        <div class="kpi-label" style="margin-bottom:6px;">${qa.beatChecklist.length === 5 ? "Checklist Alur Cerita (5 Adegan)" : "Checklist Formula 8-Beat"}</div>
         <div class="beat-grid">
           ${qa.beatChecklist
             .map(
@@ -895,20 +1049,22 @@ function renderGeneratorTab(): string {
   const f = state.draftForm;
   const est = computePacingEstimate(f.targetSec, f.format);
   const promptPreview = buildGeneratedPrompt();
+  const isStory = f.scriptStyle === "cerita_dialog";
+  const activePresets = isStory ? STORY_PRESETS : TOPIC_PRESETS;
 
   return `
     <div class="mode-grid">
       <button class="mode-card ${f.mode === "generate" ? "active" : ""}" data-mode="generate">
         <div class="mode-card-title">1. Buat Naskah Baru</div>
-        <div class="mode-card-desc">Riset fakta + tulis SCRIPT.md & VO_SHEET.md 8-beat</div>
+        <div class="mode-card-desc">Dokumenter 1 Narator atau Cerita & Dialog Multi-Tokoh</div>
       </button>
       <button class="mode-card ${f.mode === "ide" ? "active" : ""}" data-mode="ide">
         <div class="mode-card-title">2. Cari Ide Topik</div>
-        <div class="mode-card-desc">Pitch 3–5 kisah nyata ramah mesin 3d-stickman</div>
+        <div class="mode-card-desc">Pitch 3–5 kisah nyata atau cerita fiksi berdialog</div>
       </button>
       <button class="mode-card ${f.mode === "bedah" ? "active" : ""}" data-mode="bedah">
         <div class="mode-card-title">3. Bedah / Tandai VO</div>
-        <div class="mode-card-desc">Audit draft atau tandai beat transkrip VO jadi</div>
+        <div class="mode-card-desc">Audit draft, dialog, atau tandai beat transkrip VO jadi</div>
       </button>
     </div>
 
@@ -917,12 +1073,51 @@ function renderGeneratorTab(): string {
         f.mode === "generate"
           ? `
           <div class="field">
-            <label>Topik / Kejadian Nyata <span class="muted">Riset fakta otomatis</span></label>
-            <input class="input" id="f-topic" placeholder="Contoh: Kegagalan Jembatan Tacoma Narrows 1940..." value="${esc(f.topic)}" />
-            <div class="chips" style="margin-top:7px;">
-              ${TOPIC_PRESETS.map((p) => `<button class="chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
+            <label>Jenis Naskah <span class="muted">Pilih gaya penceritaan & suara</span></label>
+            <div class="format-grid">
+              <button class="format-btn ${!isStory ? "active" : ""}" data-style="dokumenter">
+                <div style="font-size:18px;line-height:1;">🎙</div>
+                <div>
+                  <div style="font-weight:700;font-size:12px;">Dokumenter (1 Narator)</div>
+                  <div class="muted" style="font-size:10.5px;">Fakta nyata bersumber · 8-Beat ala Kapal Vasa</div>
+                </div>
+              </button>
+              <button class="format-btn ${isStory ? "active" : ""}" data-style="cerita_dialog">
+                <div style="font-size:18px;line-height:1;">🎭</div>
+                <div>
+                  <div style="font-weight:700;font-size:12px;">Cerita & Dialog (Narator + Tokoh)</div>
+                  <div class="muted" style="font-size:10.5px;">Narator + percakapan tokoh · Multi-Speaker TTS</div>
+                </div>
+              </button>
             </div>
           </div>
+
+          <div class="field">
+            <label>${isStory ? "Premis / Ide Cerita" : "Topik / Kejadian Nyata"} <span class="muted">${isStory ? "Fiksi, komedi, petualangan, atau dramatisasi" : "Riset fakta otomatis"}</span></label>
+            <input class="input" id="f-topic" placeholder="${isStory ? "Contoh: Roket bambu buatan Budi salah meluncur ke warung Pak RT..." : "Contoh: Kegagalan Jembatan Tacoma Narrows 1940..."}" value="${esc(f.topic)}" />
+            <div class="chips" style="margin-top:7px;">
+              ${activePresets.map((p) => `<button class="chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
+            </div>
+          </div>
+
+          ${
+            isStory
+              ? `
+              <div class="grid-2">
+                <div class="field">
+                  <label>Genre Cerita</label>
+                  <select class="select" id="f-story-genre">
+                    ${STORY_GENRE_OPTIONS.map((g) => `<option value="${esc(g)}" ${(f.storyGenre || STORY_GENRE_OPTIONS[0]) === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Daftar Tokoh & Watak <span class="muted">Opsional · pisahkan koma</span></label>
+                  <input class="input" id="f-characters" placeholder="Contoh: Budi (nekat), Siti (pintar), Pak RT (galak)" value="${esc(f.charactersText || "")}" />
+                </div>
+              </div>
+              `
+              : ""
+          }
 
           <div class="grid-2">
             <div class="field">
@@ -974,8 +1169,8 @@ function renderGeneratorTab(): string {
             </div>
             <div class="kpi-box">
               <div class="kpi-label">Struktur Otomatis</div>
-              <div class="kpi-value">${est.chapters === 1 ? "1 Babak (8 Beat)" : `${est.chapters} Babak`}</div>
-              <div class="kpi-sub">~${est.estShots} shot${est.chapters > 1 ? ` · bab1..bab${est.chapters}.ts` : ""}</div>
+              <div class="kpi-value">${est.chapters === 1 ? (isStory ? "5 Adegan (Dialog)" : "1 Babak (8 Beat)") : `${est.chapters} Babak`}</div>
+              <div class="kpi-sub">~${est.estShots} shot${est.chapters > 1 ? ` · bab1..bab${est.chapters}.ts` : isStory ? " · Multi-Speaker" : ""}</div>
             </div>
           </div>
 
@@ -1001,48 +1196,89 @@ function renderGeneratorTab(): string {
           `
           : f.mode === "ide"
           ? `
-          <div class="grid-2">
-            <div class="field">
-              <label>Niche / Kategori Cerita <span class="muted">18 kategori + kustom</span></label>
-              <select class="select" id="f-niche">
-                ${NICHE_OPTIONS.map((n) => `<option value="${esc(n)}" ${f.niche === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
-              </select>
-            </div>
-            <div class="field">
-              <label>Jumlah Ide</label>
-              <select class="select" id="f-ideacount">
-                ${[3, 4, 5].map((n) => `<option value="${n}" ${f.ideaCount === n ? "selected" : ""}>${n} ide terverifikasi</option>`).join("")}
-              </select>
-            </div>
-          </div>
-          ${
-            f.niche.startsWith("Kustom")
-              ? `<div class="field">
-                  <label>Tulis Niche / Tema Kustom Anda</label>
-                  <input class="input" id="f-custom-niche" placeholder="Contoh: Sejarah kereta api kolonial, blunder game AAA, kisah mata-mata Perang Dingin..." value="${esc(f.customNiche || "")}" />
-                </div>`
-              : ""
-          }
           <div class="field">
-            <label>Pilih Cepat Niche Populer</label>
-            <div class="chips">
-              ${[
-                "Sejarah & Kegagalan Teknik",
-                "Bisnis, Ekonomi & Blunder Korporasi",
-                "Luar Angkasa & Misi Antariksa",
-                "Olahraga & Insiden Kompetisi Kocak",
-                "Kriminal Unik, Pencurian & Penipuan Sejarah",
-                "Sejarah Nusantara & Indonesia",
-                "Teknologi, Komputer & Bug Legendaris",
-                "Kuliner, Makanan & Asal-Usul Unik",
-              ]
-                .map(
-                  (n) =>
-                    `<button class="chip ${f.niche === n ? "active" : ""}" data-quick-niche="${esc(n)}">${esc(n)}</button>`
-                )
-                .join("")}
+            <label>Jenis Ide yang Dicari</label>
+            <div class="format-grid">
+              <button class="format-btn ${!isStory ? "active" : ""}" data-style="dokumenter">
+                <div style="font-size:18px;line-height:1;">🎙</div>
+                <div>
+                  <div style="font-weight:700;font-size:12px;">Kisah Nyata (1 Narator)</div>
+                  <div class="muted" style="font-size:10.5px;">18 niche sejarah, sains, bisnis, teknik</div>
+                </div>
+              </button>
+              <button class="format-btn ${isStory ? "active" : ""}" data-style="cerita_dialog">
+                <div style="font-size:18px;line-height:1;">🎭</div>
+                <div>
+                  <div style="font-weight:700;font-size:12px;">Cerita & Dialog (Narator + Tokoh)</div>
+                  <div class="muted" style="font-size:10.5px;">Fiksi komedi, petualangan, fabel, drama</div>
+                </div>
+              </button>
             </div>
           </div>
+
+          ${
+            isStory
+              ? `
+              <div class="grid-2">
+                <div class="field">
+                  <label>Genre Cerita</label>
+                  <select class="select" id="f-story-genre">
+                    ${STORY_GENRE_OPTIONS.map((g) => `<option value="${esc(g)}" ${(f.storyGenre || STORY_GENRE_OPTIONS[0]) === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Jumlah Ide</label>
+                  <select class="select" id="f-ideacount">
+                    ${[3, 4, 5].map((n) => `<option value="${n}" ${f.ideaCount === n ? "selected" : ""}>${n} ide cerita & dialog</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              `
+              : `
+              <div class="grid-2">
+                <div class="field">
+                  <label>Niche / Kategori Cerita <span class="muted">18 kategori + kustom</span></label>
+                  <select class="select" id="f-niche">
+                    ${NICHE_OPTIONS.map((n) => `<option value="${esc(n)}" ${f.niche === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Jumlah Ide</label>
+                  <select class="select" id="f-ideacount">
+                    ${[3, 4, 5].map((n) => `<option value="${n}" ${f.ideaCount === n ? "selected" : ""}>${n} ide terverifikasi</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              ${
+                f.niche.startsWith("Kustom")
+                  ? `<div class="field">
+                      <label>Tulis Niche / Tema Kustom Anda</label>
+                      <input class="input" id="f-custom-niche" placeholder="Contoh: Sejarah kereta api kolonial, blunder game AAA, kisah mata-mata Perang Dingin..." value="${esc(f.customNiche || "")}" />
+                    </div>`
+                  : ""
+              }
+              <div class="field">
+                <label>Pilih Cepat Niche Populer</label>
+                <div class="chips">
+                  ${[
+                    "Sejarah & Kegagalan Teknik",
+                    "Bisnis, Ekonomi & Blunder Korporasi",
+                    "Luar Angkasa & Misi Antariksa",
+                    "Olahraga & Insiden Kompetisi Kocak",
+                    "Kriminal Unik, Pencurian & Penipuan Sejarah",
+                    "Sejarah Nusantara & Indonesia",
+                    "Teknologi, Komputer & Bug Legendaris",
+                    "Kuliner, Makanan & Asal-Usul Unik",
+                  ]
+                    .map(
+                      (n) =>
+                        `<button class="chip ${f.niche === n ? "active" : ""}" data-quick-niche="${esc(n)}">${esc(n)}</button>`
+                    )
+                    .join("")}
+                </div>
+              </div>
+              `
+          }
           <div class="field">
             <label>Format Target</label>
             <div class="format-grid">
@@ -1132,6 +1368,8 @@ function renderEditorTab(): string {
 
           <div class="chips" style="margin-bottom:8px;">
             <span class="muted" style="align-self:center;font-size:11px;">Sisip cepat:</span>
+            <button class="chip" data-insert="\n> **[NARATOR]:** ">+ [NARATOR]:</button>
+            <button class="chip" data-insert="\n> **[TOKOH]:** ">+ [TOKOH]:</button>
             <button class="chip" data-insert="[jeda 0.5s]">+ [jeda 0.5s]</button>
             <button class="chip" data-insert="[jeda 1.2s — HENING]">+ HENING 1.2s</button>
             <button class="chip" data-insert="**kata**">+ **kata pemicu**</button>
@@ -1166,6 +1404,7 @@ function renderPrompterContentHtml(): string {
 
   const lines = body.split(/\r?\n/);
   const htmlParts: string[] = [];
+  const speakerColorOrder: string[] = [];
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line || line.startsWith("```") || line === "---") continue;
@@ -1174,13 +1413,25 @@ function renderPrompterContentHtml(): string {
       continue;
     }
     if (line.startsWith("|") || line.startsWith("- **")) continue;
-    const formatted = esc(line.replace(/^>+\s*/, ""))
+    let cleanLine = line.replace(/^>+\s*/, "");
+    let speakerBadge = "";
+    const spkMatch = cleanLine.match(/^\*{0,2}\[([A-Za-zÀ-ÖØ-öø-ÿ0-9 _.-]{1,24})\](?:\s*\(([^)]{1,40})\))?\*{0,2}\s*:?\*{0,2}\s*(.*)$/);
+    if (spkMatch && !/^jeda/i.test(spkMatch[1])) {
+      const spkName = spkMatch[1].trim().toUpperCase();
+      const cue = spkMatch[2]?.trim();
+      const isNarr = spkName === "NARATOR" || spkName === "NARRATOR";
+      if (!isNarr && !speakerColorOrder.includes(spkName)) speakerColorOrder.push(spkName);
+      const cls = isNarr ? "narrator" : `char-${(speakerColorOrder.indexOf(spkName) % 3) + 1}`;
+      speakerBadge = `<span class="speaker-tag ${cls}">${esc(spkName)}${cue ? ` (${esc(cue)})` : ""}</span>`;
+      cleanLine = spkMatch[3] || "";
+    }
+    const formatted = esc(cleanLine)
       .replace(/\[jeda[^\]]*\]/gi, (m) => {
         const isHening = /hening/i.test(m);
         return `<span class="pause-tag ${isHening ? "hening" : ""}">${m}</span>`;
       })
       .replace(/\*\*([^*]+)\*\*/g, `<span class="cue-word">$1</span>`);
-    htmlParts.push(`<p class="prompter-p">${formatted}</p>`);
+    htmlParts.push(`<p class="prompter-p">${speakerBadge}${formatted}</p>`);
   }
 
   return htmlParts.join("") || `<div class="muted">Belum ada baris teks VO terbaca.</div>`;
@@ -1194,13 +1445,15 @@ function buildAiStudioTranscript(): string {
 
   const isVoSheet = /^#\s+Lembar\s+Rekam\s+VO/im.test(rawSource);
   const pauseRe = /\[jeda\s+([0-9]+(?:[.,][0-9]+)?)\s*(?:s|dtk|detik)[^\]]*\]/gi;
+  const bracketSpkRe = /^\*{0,2}\[([A-Za-zÀ-ÖØ-öø-ÿ0-9 _.-]{1,24})\](?:\s*\([^)]{1,40}\))?\*{0,2}\s*:?\*{0,2}\s*(.*)$/;
 
-  type Seg = { text: string; pauseAfter: number };
+  type Seg = { speaker?: string; text: string; pauseAfter: number };
   const segs: Seg[] = [];
 
-  const pushClean = (rawText: string) => {
+  const pushClean = (rawText: string, speaker?: string) => {
     const cleaned = rawText
       .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/^\([^)]{1,40}\)\s*/, "")
       .replace(/\*\*/g, "")
       .replace(/[*_`~]/g, "")
       .replace(/\s+/g, " ")
@@ -1214,23 +1467,45 @@ function buildAiStudioTranscript(): string {
       const before = cleaned.slice(lastIdx, m.index).replace(/\[[^\]]+\]/g, "").trim();
       const pauseSec = parseFloat(m[1].replace(",", "."));
       if (before) {
-        segs.push({ text: before, pauseAfter: pauseSec });
+        segs.push({ speaker, text: before, pauseAfter: pauseSec });
       } else if (segs.length > 0) {
         segs[segs.length - 1].pauseAfter = Math.max(segs[segs.length - 1].pauseAfter, pauseSec);
       }
       lastIdx = m.index + m[0].length;
     }
     const tail = cleaned.slice(lastIdx).replace(/\[[^\]]+\]/g, "").trim();
-    if (tail) segs.push({ text: tail, pauseAfter: 0 });
+    if (tail) segs.push({ speaker, text: tail, pauseAfter: 0 });
+  };
+
+  const processRawLines = (lines: string[]) => {
+    let activeSpeaker: string | undefined;
+    let buf: string[] = [];
+    const flush = () => {
+      if (buf.length > 0) {
+        pushClean(buf.join(" "), activeSpeaker);
+        buf = [];
+      }
+    };
+    for (const raw of lines) {
+      const bm = raw.match(bracketSpkRe);
+      if (bm && !/^jeda/i.test(bm[1])) {
+        flush();
+        activeSpeaker = bm[1].trim().toUpperCase();
+        if (bm[2]?.trim()) buf.push(bm[2].trim());
+      } else {
+        buf.push(raw);
+      }
+    }
+    flush();
   };
 
   if (isVoSheet) {
-    const splitIdx = rawSource.search(/^##\s+.*Teks\s+VO/im);
+    const splitIdx = rawSource.search(/^##\s+.*Teks\s+(?:VO|Naskah|Dialog)/im);
     const body = splitIdx >= 0 ? rawSource.slice(splitIdx).replace(/^##[^\n]*\n?/, "") : rawSource;
     let buf: string[] = [];
     const flush = () => {
       if (buf.length > 0) {
-        pushClean(buf.join(" "));
+        processRawLines(buf);
         buf = [];
       }
     };
@@ -1248,7 +1523,7 @@ function buildAiStudioTranscript(): string {
     let buf: string[] = [];
     const flush = () => {
       if (buf.length > 0) {
-        pushClean(buf.join(" "));
+        processRawLines(buf);
         buf = [];
       }
     };
@@ -1268,15 +1543,18 @@ function buildAiStudioTranscript(): string {
     flush();
   }
 
+  const hasMulti = new Set(segs.map((s) => s.speaker).filter(Boolean)).size >= 2;
+
   return segs
     .map((s, idx) => {
       const isLast = idx === segs.length - 1;
-      if (isLast) return s.text;
-      if (s.pauseAfter >= 0.9) return `${s.text} <short pause> <short pause>`;
-      if (s.pauseAfter >= 0.35) return `${s.text} <short pause>`;
-      return s.text;
+      const prefix = hasMulti && s.speaker ? `${s.speaker}: ` : "";
+      if (isLast) return `${prefix}${s.text}`;
+      if (s.pauseAfter >= 0.9) return `${prefix}${s.text} <short pause> <short pause>`;
+      if (s.pauseAfter >= 0.35) return `${prefix}${s.text} <short pause>`;
+      return `${prefix}${s.text}`;
     })
-    .join("\n\n");
+    .join(hasMulti ? "\n" : "\n\n");
 }
 
 function renderVoiceAndTtsTab(): string {
@@ -1290,6 +1568,8 @@ function renderVoiceAndTtsTab(): string {
   const sttCmd = qa?.sttCommand || 'python scripts/stt.py voice/voice.wav voice/words.json id ""';
   const aiStudioText = buildAiStudioTranscript();
   const estForSpeed = qa ? Math.round((qa.totalWords / state.prompterWps + qa.totalPausesSec) * 10) / 10 : 0;
+  const detectedSpeakers = qa?.dialogue?.speakers ?? [];
+  const isMultiSpeaker = Boolean(qa?.dialogue?.isMultiSpeaker && detectedSpeakers.length >= 2);
 
   return `
     <!-- Card 1: Gemini API Key -->
@@ -1341,7 +1621,7 @@ function renderVoiceAndTtsTab(): string {
         </div>
 
         <div class="field">
-          <label>Suara Narator (Prebuilt Gemini)</label>
+          <label>${isMultiSpeaker ? "Suara Default Narator (Prebuilt Gemini)" : "Suara Narator (Prebuilt Gemini)"}</label>
           <select class="select" id="tts-voice">
             ${state.ttsVoices
               .map(
@@ -1352,6 +1632,46 @@ function renderVoiceAndTtsTab(): string {
           </select>
         </div>
       </div>
+
+      ${
+        isMultiSpeaker
+          ? `<div class="tts-status-box" style="margin-top:0;margin-bottom:11px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <span class="badge ok">🎭 Mode Multi-Speaker Aktif (${detectedSpeakers.length} Pembicara)</span>
+                  <span class="muted" style="margin-left:6px;">Otomatis menghasilkan <code>voice/voice.wav</code> + <code>voice/dialogue_timeline.json</code></span>
+                </div>
+              </div>
+              <div class="speaker-map-list">
+                ${detectedSpeakers
+                  .map((sp, idx) => {
+                    const selVoice = getEffectiveSpeakerVoice(sp.name);
+                    const spStyle = cfg.speakerStyles?.[sp.name] || "";
+                    const cls = sp.isNarrator ? "narrator" : `char-${(idx % 3) + 1}`;
+                    return `
+                      <div class="speaker-map-row">
+                        <div>
+                          <span class="speaker-tag ${cls}">${esc(sp.name)}</span>
+                          <div class="muted" style="font-size:10.5px;margin-top:2px;">${sp.lines} baris · ${sp.words} kata</div>
+                        </div>
+                        <select class="select" data-spk-voice="${esc(sp.name)}" style="padding:5px 8px;font-size:12px;">
+                          ${state.ttsVoices
+                            .map(
+                              (v) =>
+                                `<option value="${esc(v.name)}" ${selVoice === v.name ? "selected" : ""}>${esc(v.name)} — ${esc(v.desc.split("·")[0].trim())}</option>`
+                            )
+                            .join("")}
+                        </select>
+                        <input class="input" data-spk-style="${esc(sp.name)}" style="padding:5px 8px;font-size:11.5px;" placeholder="Gaya khusus (opsional)..." value="${esc(spStyle)}" />
+                        <button class="btn btn-sm" data-test-spk="${esc(sp.name)}" ${state.ttsBusy || !keySt.hasApiKey ? "disabled" : ""}>▶ Tes</button>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>`
+          : ""
+      }
 
       <div class="field">
         <label>Mode Sintesis & Jeda</label>
@@ -1417,7 +1737,7 @@ function renderVoiceAndTtsTab(): string {
         state.sampleAudioUrl
           ? `<div class="tts-status-box">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <b>Sampel Audisi: ${esc(cfg.voiceName)}</b>
+                <b>Sampel Audisi: ${esc(state.sampleVoiceLabel || cfg.voiceName)}</b>
                 <span class="muted">${state.sampleDurationSec} detik</span>
               </div>
               <audio class="audio-player" controls autoplay src="${state.sampleAudioUrl}"></audio>
@@ -1454,7 +1774,11 @@ function renderVoiceAndTtsTab(): string {
       <div class="card-header">
         <div>
           <h3 class="card-title">Generate Manual di Google AI Studio (Tanpa Kuota API)</h3>
-          <div class="muted">Otomatis membersihkan markdown, judul beat, & mengubah <code>[jeda]</code> → <code>&lt;short pause&gt;</code> siap tempel.</div>
+          <div class="muted">${
+            isMultiSpeaker
+              ? `Mode <b>Multi-Speaker</b> terdeteksi! Di Google AI Studio pilih <b>Multi-speaker audio</b> lalu isi pembicara: ${detectedSpeakers.map((s) => `<code>${esc(s.name)}</code>→${esc(getEffectiveSpeakerVoice(s.name))}`).join(", ")}.`
+              : `Otomatis membersihkan markdown, judul beat, & mengubah <code>[jeda]</code> → <code>&lt;short pause&gt;</code> siap tempel.`
+          }</div>
         </div>
         ${
           state.canOpenLinks
@@ -1713,6 +2037,38 @@ function wireEvents() {
     });
   });
 
+  document.querySelectorAll<HTMLButtonElement>("[data-style]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextStyle = btn.dataset.style as ScriptStyle;
+      state.draftForm.scriptStyle = nextStyle;
+      if (
+        nextStyle === "cerita_dialog" &&
+        state.draftForm.tone.startsWith("Gaya Kapal Vasa")
+      ) {
+        state.draftForm.tone = "Komedi ekspresif & dialog lincah (narator hangat + percakapan tokoh kocak)";
+      } else if (
+        nextStyle === "dokumenter" &&
+        state.draftForm.tone.startsWith("Komedi ekspresif")
+      ) {
+        state.draftForm.tone = "Gaya Kapal Vasa (megah → tegang → deadpan ironis)";
+      }
+      scheduleFormSave();
+      render();
+    });
+  });
+
+  document.getElementById("f-story-genre")?.addEventListener("change", (e) => {
+    state.draftForm.storyGenre = (e.target as HTMLSelectElement).value;
+    updatePromptPreviewOnly();
+    scheduleFormSave();
+  });
+
+  document.getElementById("f-characters")?.addEventListener("input", (e) => {
+    state.draftForm.charactersText = (e.target as HTMLInputElement).value;
+    updatePromptPreviewOnly();
+    scheduleFormSave();
+  });
+
   document.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.draftForm.topic = btn.dataset.preset || "";
@@ -1810,7 +2166,9 @@ function wireEvents() {
 
   document.getElementById("btn-scaffold-local")?.addEventListener("click", async () => {
     if (!state.canServerTools) return;
-    const title = state.draftForm.topic.trim() || "Proyek Baru 3D Stickman";
+    const title =
+      state.draftForm.topic.trim() ||
+      (state.draftForm.scriptStyle === "cerita_dialog" ? "Cerita Baru 3D Stickman" : "Proyek Baru 3D Stickman");
     try {
       const res = await callBackendTool("app_create_project", {
         title,
@@ -1818,6 +2176,9 @@ function wireEvents() {
         targetSec: state.draftForm.targetSec,
         language: state.draftForm.language,
         baseDir: state.draftForm.folderBase || state.defaultProjectsDir,
+        scriptStyle: state.draftForm.scriptStyle,
+        storyGenre: state.draftForm.storyGenre,
+        charactersText: state.draftForm.charactersText,
       });
       applyPayload({ ...(res.structuredContent as Record<string, unknown>), initialTab: "editor" });
       toast(`Kerangka proyek "${title}" dibuat!`);
@@ -1910,6 +2271,31 @@ function wireEvents() {
   document.getElementById("tts-voice")?.addEventListener("change", (e) => {
     state.ttsConfig.voiceName = (e.target as HTMLSelectElement).value;
     scheduleFormSave();
+  });
+  document.querySelectorAll<HTMLSelectElement>("[data-spk-voice]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const spk = sel.dataset.spkVoice || "";
+      if (!spk) return;
+      state.ttsConfig.speakerVoices = { ...(state.ttsConfig.speakerVoices || {}), [spk]: sel.value };
+      scheduleFormSave();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>("[data-spk-style]").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      const spk = inp.dataset.spkStyle || "";
+      if (!spk) return;
+      state.ttsConfig.speakerStyles = { ...(state.ttsConfig.speakerStyles || {}), [spk]: inp.value };
+      scheduleFormSave();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-test-spk]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const spk = btn.dataset.testSpk || "";
+      if (!spk) return;
+      const v = getEffectiveSpeakerVoice(spk);
+      const st = state.ttsConfig.speakerStyles?.[spk] || "";
+      void testTtsVoice(v, spk, st);
+    });
   });
   document.querySelectorAll<HTMLButtonElement>("[data-ttsmode]").forEach((btn) => {
     btn.addEventListener("click", () => {

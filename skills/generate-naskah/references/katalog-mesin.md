@@ -67,52 +67,51 @@ properti tangan, dan generator kerumunan di bawah ini sudah **built-in siap paka
   `1.06–1.14` (jangkung/tinggi besar).
 - **`SKINS` (6 warna kulit built-in):** `#ffe2c2`, `#f5c9a0`, `#ecd0b6`, `#c99067`, `#9c6b49`, `#744b32`.
 
-### B. 29 Rambut & Tutup Kepala Built-In (`Outfit.hat` · `HatKind`)
+### B. 39 Rambut & Tutup Kepala Built-In (`Outfit.hat` · `HatKind`)
 - **Klasik (9):** `crown`, `brim` (+ `feather`), `beanie`, `cap`, `tophat`, `bonnet`, `shako`, `shako_tall`, `hair`.
-- **Gaya Rambut v2.0 Built-In (8):** `hair_spiky` (rambut jabrik/enerjik), `hair_curly` (keriting/kribo),
+- **Gaya Rambut v2.0+v2.1 Built-In (12):** `hair_spiky` (rambut jabrik/enerjik), `hair_curly` (keriting/kribo),
   `hair_bun` (cepol rapi), `hair_ponytail` (kuncir kuda), `hair_bob` (rambut bob sebahu),
-  `hair_bald_tuft` (botak tengah + rambut samping ala ilmuwan tua), `hair_pompadour` (jambul
-  klasik/1950an), `hair_messy` (rambut acak-acakan ala penemu gila).
-- **Tutup Kepala Modern/Profesi/Budaya v2.0 Built-In (12):** `hijab` (kerudung rapi), `hardhat`
-  (helm proyek kuning), `pilot_goggles` (helm kulit + kacamata penerbang), `astronaut_helmet`
-  (helm kaca bulat + kilau visor), `chef_hat` (topi koki tinggi), `beret` (topi baret),
-  `headphones` (headset operator/gamer), `headband` (ikat kepala + pita belakang), `fedora`
-  (topi detektif/1940an), `mortarboard` (topi toga akademisi + rumbai), `turban`, `peci`.
+  `hair_bald_tuft` (botak tengah + rambut samping ala ilmuwan tua), `hair_pompadour` (jambul klasik),
+  `hair_messy` (rambut acak-acakan ala penemu gila), **`hair_afro`** (afro bulat tebal), **`hair_pigtails`**
+  (kuncir dua ceria), **`hair_sidepart`** (belah pinggir rapi), **`hair_long`** (rambut panjang tergerai).
+- **Tutup Kepala Modern/Profesi/Budaya/Tema v2.0+v2.1 Built-In (18):** `hijab`, `hardhat`, `pilot_goggles`,
+  `astronaut_helmet`, `chef_hat`, `beret`, `headphones`, `headband`, `fedora`, `mortarboard`, `turban`, `peci`,
+  **`blangkon`** (Jawa/Nusantara), **`caping`** (anyaman bambu), **`cowboy`**, **`pirate_hat`**, **`wizard_hat`**,
+  **`party_hat`**.
 
-### C. 13 Gaya Pakaian Built-In (`Outfit.style` · `OutfitStyle` + `cape`, `accent`, `shirt`)
+### C. 20 Gaya Pakaian Built-In (`Outfit.style` · `OutfitStyle` + `cape`, `accent`, `shirt`)
 - **Dasar:** `jacket`, `pants`, `boots`, `dress`, `belt`, `buttons`, `sash`, `sword`, `rifle`.
-- **Gaya Pakaian v2.0 Built-In (`o.style`):**
-  - `lab_coat` (jas lab putih terbuka + dasi/kemeja dalam + saku pena),
-  - `suit_tie` / `bowtie` (setelan jas + kerah V + dasi panjang atau dasi kupu-kupu),
-  - `vest` (rompi kontras + kemeja dalam),
-  - `overalls` (baju terusan mekanik/petani dengan tali & kancing kuningan),
-  - `apron` (celemek koki/tukang/pekerja pabrik),
-  - `uniform_medals` (seragam perwira + barisan pita medali warna-warni & epolete bahu),
-  - `hoodie` (jaket bertudung + tali leher & saku depan),
-  - `striped_shirt` (kaus garis-garis pelaut/kasual),
-  - `suspenders` (bretel vertikal + gesper kuningan),
-  - `cape` (atau `o.cape: "#hex"` — jubah belakang berkibar),
-  - `sarung_batik` / `kebaya` (selempang batik geometris & kebaya kutubaru khas Nusantara).
+- **Gaya Pakaian v2.0+v2.1 Built-In (`o.style`):**
+  - `lab_coat`, `suit_tie`, `bowtie`, `vest`, `overalls`, `apron`, `uniform_medals`, `hoodie`,
+    `striped_shirt`, `suspenders`, `cape` (atau `o.cape: "#hex"`), `sarung_batik`, `kebaya`,
+  - **v2.1 baru:** **`tshirt_star`** (kaus emblem bintang), **`kimono`** (kerah Y + obi), **`armor`** (baju zirah baja),
+    **`tracksuit`** (jaket olahraga bergaris), **`doctor_scrubs`** (seragam medis + stetoskop), **`police_uniform`**
+    (seragam polisi + lencana), **`chef_double`** (jaket koki double-breasted + syal).
 - **Aturan Warna Anti-Monoton:** Setiap tokoh utama dalam 1 adegan **WAJIB memakai warna
   dominan kontras berbeda** (jangan dua tokoh utama sama-sama pakai jas biru tua/cokelat!).
   Gunakan warna hangat & jenuh (`#c4482c`, `#2f4f9a`, `#e8bc4c`, `#2e7d5b`, `#d97724`, `#7b4fa3`,
   `#e8e2d5` jas lab, `#a63a50`).
 
-### D. 8 Aksesoris Wajah & 20 Properti Tangan Built-In!
-- **Wajah (`Outfit.glasses`, `faceAcc`, `moustache`, `beard`, `goatee`, `bushyBrows`, `bandaid`):**
-  `moustache`, `beard` (tergambar penuh depan & samping!), `goatee`, `eyebrows_bushy`,
-  `glasses_round`, `glasses_square`, `sunglasses`, `monocle`, `bandaid`.
-- **20 Properti Tangan Built-In (`FrontOpts.prop`):**
+### D. 14 Aksesoris Wajah & 30 Properti Tangan Built-In!
+- **Wajah (`Outfit.glasses`, `faceAcc`, `moustache`, `beard`, `goatee`, `bushyBrows`, `bandaid`, `blush`, `freckles`, `scar`, `eyepatch`, `faceMask`, `earrings`):**
+  `moustache`, `beard`, `goatee`, `eyebrows_bushy`, `glasses_round`, `glasses_square`, `sunglasses`, `monocle`,
+  `bandaid`, + **v2.1:** `blush`, `freckles`, `scar`, `eyepatch`, `face_mask`, `earrings`.
+- **30 Properti Tangan Built-In (`FrontOpts.prop`):**
   `icecream`, `shako`, `["hammer", k]`, `clipboard`, `blueprint`, `megaphone`, `wrench`,
   `magnifying_glass`, `briefcase`, `gavel`, `["gavel", k]`, `coffee_mug`, `telescope`, `flag`,
-  `trophy`, `walkie_talkie`, `folder_red`, `remote`, `camera`, `torch`, `money`.
+  `trophy`, `walkie_talkie`, `folder_red`, `remote`, `camera`, `torch`, `money`, + **v2.1:**
+  `phone`, `mic`, `umbrella`, `sword_prop`, `pan`, `book`, `gift`, `balloon`, `kite_spool`, `bowl`.
 
-### E. 14 Ekspresi Wajah (`Expr`) & 6 Gestur (`arms`)
-- **Ekspresi:** `neutral`, `stern`, `grin`, `laugh`, `whistle`, `nervous`, `shock`, `relief`,
-  `relief_open`, `dazed`, `pained`, `smile`, `smile_closed`, `lick`.
+### E. 24 Ekspresi Wajah (`Expr`), Lip-Sync (`talk`) & 13 Gestur (`arms`)
+- **Ekspresi (24):** `neutral`, `stern`, `grin`, `laugh`, `whistle`, `nervous`, `shock`, `relief`,
+  `relief_open`, `dazed`, `pained`, `smile`, `smile_closed`, `lick`, + **v2.1:** `angry`, `furious`,
+  `sad`, `cry`, `confused`, `smug`, `excited`, `love`, `sleepy`, `wink`.
+- **Lip-Sync Dialog (v2.1):** `FrontOpts.talk` / `SideOpts.talk` (`0..1`) + `talkAt(t, speaker, timeline, words)` & `talkTiltAt()` di `cast.ts`.
 - **Mode Pose:** depan (`stand`, `stroll`, `march`, `sit`, `fall`) · samping (`stand`, `march`,
   `swing`, `push`).
-- **Gestur (`arms`):** `up`, `cheer`, `point`, `shrug`, `fist`, `hold`.
+- **Gestur (`arms`, 13):** `up`, `cheer`, `point`, `shrug`, `fist`, `hold`, + **v2.1:** `cross` (bersedekap),
+  `hips` (berkacak pinggang), `facepalm` (tepuk jidat), `think` (pegang dagu), `pray` (mohon/salam),
+  `wave_both` (melambai panik), `talk` (menjelaskan saat bicara).
 
 ### F. Aturan Kerumunan Anti-Kloning (`diverseFolk(v, era)`)
 Jika sebuah shot memakai kerumunan (`20–100` stickman), **DILARANG** memakai satu outfit sama —
@@ -140,7 +139,7 @@ Semua fungsi `fx*` di bawah ini sudah **built-in di `toon.ts` v2.0** (tinggal im
   berhamburan ke langit!), `fxFeathers` (bulu beterbangan!), `fxMoneyRain` (uang/koin jatuh
   bertaburan!), `fxSweat` (tetesan keringat dingin komik di dekat kepala!), `fxConfetti`
   (konfeti perayaan), `fxRadarWave` (gelombang radar/sinyal memancar), `fxExclaim` (`"!"` / `"?"` / `"!?"`,
-  plus alias `fxExclamation` & `fxQuestionMark`).
+  plus alias `fxExclamation` & `fxQuestionMark`), **`fxAnger`** (urat marah komik berkedip), **`fxHearts`** (hati melayang naik).
 
 ---
 

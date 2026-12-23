@@ -18,7 +18,7 @@ import {
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { analyzeMarkdown, buildStarterScript, buildStarterVoSheet, slugify } from "./analyzer.ts";
+import { analyzeMarkdown, buildStarterScript, buildStarterVoSheet, slugify, type ScriptStyle } from "./analyzer.ts";
 import {
   DEFAULT_STYLE_INSTRUCTION,
   GEMINI_TTS_MODELS,
@@ -39,6 +39,8 @@ export interface TtsConfig {
   mode: TtsSynthMode;
   speedMode: TtsSpeedMode;
   styleInstruction: string;
+  speakerVoices: Record<string, string>;
+  speakerStyles: Record<string, string>;
 }
 
 export interface PersistedState {
@@ -46,6 +48,9 @@ export interface PersistedState {
   lastProjectDir: string | null;
   draftForm: {
     mode: "generate" | "ide" | "bedah";
+    scriptStyle: ScriptStyle;
+    storyGenre: string;
+    charactersText: string;
     topic: string;
     format: "9:16" | "16:9";
     targetSec: number;
@@ -66,6 +71,8 @@ export interface ProjectSummary {
   slug: string;
   title: string;
   format: "9:16" | "16:9";
+  scriptStyle: ScriptStyle;
+  speakerCount: number;
   status: "PASS" | "PASS_WITH_WARNINGS" | "FAIL";
   words: number;
   estSecIdeal: number;
@@ -108,6 +115,9 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
       lastProjectDir: null,
       draftForm: {
         mode: "generate",
+        scriptStyle: "dokumenter",
+        storyGenre: "Komedi & Slapstick",
+        charactersText: "",
         topic: "",
         format: "9:16",
         targetSec: 90,
@@ -127,6 +137,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
         mode: "precise_pauses",
         speedMode: "1.0",
         styleInstruction: DEFAULT_STYLE_INSTRUCTION,
+        speakerVoices: {},
+        speakerStyles: {},
       },
     };
   }
@@ -137,7 +149,18 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
     try {
       const raw = JSON.parse(readFileSync(STATE_FILE, "utf-8"));
       const def = defaultState();
-      const mergedTts: TtsConfig = { ...def.ttsConfig, ...(raw.ttsConfig || {}) };
+      const mergedTts: TtsConfig = {
+        ...def.ttsConfig,
+        ...(raw.ttsConfig || {}),
+        speakerVoices: {
+          ...def.ttsConfig.speakerVoices,
+          ...((raw.ttsConfig && typeof raw.ttsConfig.speakerVoices === "object" ? raw.ttsConfig.speakerVoices : {}) as Record<string, string>),
+        },
+        speakerStyles: {
+          ...def.ttsConfig.speakerStyles,
+          ...((raw.ttsConfig && typeof raw.ttsConfig.speakerStyles === "object" ? raw.ttsConfig.speakerStyles : {}) as Record<string, string>),
+        },
+      };
       if (
         typeof mergedTts.styleInstruction === "string" &&
         (mergedTts.styleInstruction.startsWith("Bacakan naskah berikut") ||
@@ -264,6 +287,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
         slug: basename(dirPath),
         title: qa.title,
         format: qa.format,
+        scriptStyle: qa.scriptStyle,
+        speakerCount: qa.dialogue.speakers.length,
         status: qa.status,
         words: qa.totalWords,
         estSecIdeal: qa.durationSec.ideal_3_0_wps,
@@ -423,6 +448,9 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
     targetSec: number;
     language: string;
     baseDir?: string;
+    scriptStyle?: ScriptStyle;
+    storyGenre?: string;
+    charactersText?: string;
   }) {
     ensureDirs();
     const slug = slugify(opts.title);
@@ -440,6 +468,9 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
         format: opts.format,
         targetSec: opts.targetSec,
         language: opts.language,
+        scriptStyle: opts.scriptStyle,
+        storyGenre: opts.storyGenre,
+        charactersText: opts.charactersText,
       });
       writeFileSync(scriptPath, starterScript, "utf-8");
       const qa = analyzeMarkdown(starterScript);
@@ -450,6 +481,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
           targetSec: opts.targetSec,
           extractedVo: qa.extractedVo,
           sttCommand: qa.sttCommand,
+          scriptStyle: qa.scriptStyle,
+          speakerVoiceMap: qa.dialogue.speakerVoiceMap,
         }),
         "utf-8"
       );
@@ -488,6 +521,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
         targetSec: qa.targetSec ?? Math.round(qa.durationSec.ideal_3_0_wps || 90),
         extractedVo: qa.extractedVo,
         sttCommand: qa.sttCommand,
+        scriptStyle: qa.scriptStyle,
+        speakerVoiceMap: qa.dialogue.speakerVoiceMap,
       });
       writeFileSync(voPath, regeneratedVo, "utf-8");
     } else if (typeof opts.voContent === "string") {
@@ -554,6 +589,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
     speedMode?: TtsSpeedMode;
     styleInstruction?: string;
     overrideText?: string;
+    speakerVoices?: Record<string, string>;
+    speakerStyles?: Record<string, string>;
   }) {
     const { key } = resolveApiKey();
     if (!key) {
@@ -584,6 +621,14 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
     const effectiveMode = opts.mode ?? state.ttsConfig.mode ?? "precise_pauses";
     const effectiveSpeed = opts.speedMode ?? state.ttsConfig.speedMode ?? "1.0";
     const effectiveStyle = opts.styleInstruction?.trim() || state.ttsConfig.styleInstruction || DEFAULT_STYLE_INSTRUCTION;
+    const effectiveSpeakerVoices = {
+      ...(state.ttsConfig.speakerVoices || {}),
+      ...(opts.speakerVoices || {}),
+    };
+    const effectiveSpeakerStyles = {
+      ...(state.ttsConfig.speakerStyles || {}),
+      ...(opts.speakerStyles || {}),
+    };
 
     const result = await generateProjectVoWav({
       apiKey: key,
@@ -594,6 +639,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
       styleInstruction: effectiveStyle,
       mode: effectiveMode,
       speedMode: effectiveSpeed,
+      speakerVoices: effectiveSpeakerVoices,
+      speakerStyles: effectiveSpeakerStyles,
     });
 
     state.ttsConfig = {
@@ -603,6 +650,8 @@ export function createStudioStore(dataDir: string, studioRoot: string) {
       mode: effectiveMode,
       speedMode: effectiveSpeed,
       styleInstruction: effectiveStyle,
+      speakerVoices: effectiveSpeakerVoices,
+      speakerStyles: effectiveSpeakerStyles,
     };
     if (!state.customFolders.includes(resolvedDir)) {
       state.customFolders = [resolvedDir, ...state.customFolders].slice(0, 30);

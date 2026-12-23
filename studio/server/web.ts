@@ -74,6 +74,9 @@ async function dispatchTool(name: string, args: Record<string, any>) {
         targetSec: Number(args.targetSec) || 90,
         language: String(args.language || "Indonesia"),
         baseDir: typeof args.baseDir === "string" ? args.baseDir : undefined,
+        scriptStyle: args.scriptStyle === "cerita_dialog" ? "cerita_dialog" : "dokumenter",
+        storyGenre: typeof args.storyGenre === "string" ? args.storyGenre : undefined,
+        charactersText: typeof args.charactersText === "string" ? args.charactersText : undefined,
       });
       return { structuredContent: { activeProject: res.activeProject, projects: res.projects } };
     }
@@ -127,6 +130,14 @@ async function dispatchTool(name: string, args: Record<string, any>) {
         speedMode: args.speedMode === "1.08" || args.speedMode === "1.15" ? args.speedMode : "1.0",
         styleInstruction: typeof args.styleInstruction === "string" ? args.styleInstruction : undefined,
         overrideText: typeof args.overrideText === "string" ? args.overrideText : undefined,
+        speakerVoices:
+          args.speakerVoices && typeof args.speakerVoices === "object"
+            ? (args.speakerVoices as Record<string, string>)
+            : undefined,
+        speakerStyles:
+          args.speakerStyles && typeof args.speakerStyles === "object"
+            ? (args.speakerStyles as Record<string, string>)
+            : undefined,
       });
       return { structuredContent: { result, activeProject, projects } };
     }

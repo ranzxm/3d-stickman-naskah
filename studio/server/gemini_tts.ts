@@ -46,20 +46,302 @@ export const GEMINI_VOICES = [
 export const DEFAULT_STYLE_INSTRUCTION =
   "natural, lively Indonesian storyteller, clear articulation, steady calm volume, tight conversational flow, dry deadpan delivery on irony, no theatrical word-stretching";
 
+export const DEFAULT_DIALOGUE_STYLE =
+  "natural, expressive Indonesian voice acting, clear articulation, lively conversational timing, distinct character energy, no theatrical word-stretching";
+
+export const AUTO_CHARACTER_VOICE_POOL = [
+  "Puck",
+  "Kore",
+  "Fenrir",
+  "Aoede",
+  "Orus",
+  "Zephyr",
+  "Iapetus",
+  "Leda",
+  "Alnilam",
+  "Gacrux",
+  "Achird",
+  "Sulafat",
+] as const;
+
 export type TtsSpeedMode = "1.0" | "1.08" | "1.15";
 export type TtsSynthMode = "precise_pauses" | "single_pass";
 
 const PAUSE_SPLIT_RE = /\[jeda\s+([0-9]+(?:[.,][0-9]+)?)\s*(?:s|dtk|detik)[^\]]*\]/gi;
+
+const RESERVED_NON_SPEAKERS = new Set([
+  "CATATAN",
+  "KONVENSI",
+  "TARGET",
+  "FORMAT",
+  "SUMBER",
+  "GAYA",
+  "SHOT",
+  "AUDIO",
+  "KAMERA",
+  "SFX",
+  "INFO",
+  "NOTE",
+  "TIPS",
+  "PERINGATAN",
+  "WARNING",
+  "ERROR",
+  "JUDUL",
+  "SLUG",
+  "DURASI",
+  "BAHASA",
+  "STRUKTUR",
+  "JENIS",
+  "TOPIK",
+  "GENRE",
+  "BEAT",
+  "BABAK",
+  "ADEGAN",
+  "LOKASI",
+  "WAKTU",
+  "CAHAYA",
+  "LIGHT",
+  "EFEK",
+  "FX",
+  "MUSIK",
+]);
 
 export interface VoSegment {
   text: string;
   pauseAfterSec: number;
   beatHint: string;
   isExplicitPause: boolean;
+  speaker?: string;
+  deliveryCue?: string;
+}
+
+export interface DialogueTimelineEntry {
+  index: number;
+  speaker: string;
+  voiceName: string;
+  startSec: number;
+  endSec: number;
+  startFrame: number;
+  endFrame: number;
+  text: string;
 }
 
 /**
- * Extracts clean spoken segments & explicit pause durations from VO_SHEET.md or SCRIPT.md.
+ * Normalizes a speaker label to an uppercase key (e.g. "Budi" -> "BUDI", "Narator" -> "NARATOR").
+ */
+export function normalizeSpeakerName(raw: string): string {
+  return raw
+    .replace(/[*_`~[\]:]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+}
+
+/**
+ * Extracts speaker tag & optional parenthetical emotion/delivery cue from the start of a VO line.
+ * Supports:
+ *   **[NARATOR]:** Teks...
+ *   [BUDI] (panik): Teks...
+ *   [SITI]: (sarkas) Teks...
+ *   **BUDI:** Teks...
+ *   BUDI: Teks...
+ */
+export function parseSpeakerLine(rawLine: string): {
+  speaker: string | null;
+  deliveryCue?: string;
+  text: string;
+} {
+  const line = rawLine.trim();
+  if (!line) return { speaker: null, text: "" };
+
+  // Pattern 1: Bracketed speaker `[NARATOR]:` or `**[BUDI] (panik):**`
+  const bracketRe =
+    /^\*{0,2}\[([A-Za-zÀ-ÖØ-öø-ÿ0-9 _.-]{1,24})\](?:\s*\(([^)]{1,40})\))?\*{0,2}\s*:?\*{0,2}\s*(.*)$/;
+  const bm = line.match(bracketRe);
+  if (bm) {
+    const candidate = normalizeSpeakerName(bm[1]);
+    if (
+      candidate &&
+      !candidate.startsWith("JEDA") &&
+      !candidate.startsWith("BEAT") &&
+      !candidate.startsWith("EXT") &&
+      !RESERVED_NON_SPEAKERS.has(candidate)
+    ) {
+      let rest = (bm[3] || "").trim();
+      let cue = bm[2]?.trim();
+      if (!cue) {
+        const leadParen = rest.match(/^\(([^)]{1,40})\)\s*(.+)$/);
+        if (leadParen) {
+          cue = leadParen[1].trim();
+          rest = leadParen[2].trim();
+        }
+      }
+      return { speaker: candidate, deliveryCue: cue, text: rest };
+    }
+  }
+
+  // Pattern 2: Screenplay colon format `**NARATOR:** ...` or `BUDI (panik): ...`
+  const colonRe =
+    /^\*{0,2}([A-ZÀ-Ö][A-Za-zÀ-ÖØ-öø-ÿ0-9 _.-]{1,22})(?:\s*\(([^)]{1,40})\))?\*{0,2}\s*:\*{0,2}\s+(.+)$/;
+  const cm = line.match(colonRe);
+  if (cm) {
+    const rawName = cm[1].trim();
+    const isAllCapsOrBold =
+      rawName === rawName.toUpperCase() ||
+      line.startsWith("**") ||
+      /^(Narator|Narrator|Host|MC)$/i.test(rawName);
+    const wordCount = rawName.split(/\s+/).length;
+    const candidate = normalizeSpeakerName(rawName);
+    if (
+      isAllCapsOrBold &&
+      wordCount <= 3 &&
+      candidate &&
+      !RESERVED_NON_SPEAKERS.has(candidate) &&
+      !/^\d+$/.test(candidate)
+    ) {
+      let rest = (cm[3] || "").trim();
+      let cue = cm[2]?.trim();
+      if (!cue) {
+        const leadParen = rest.match(/^\(([^)]{1,40})\)\s*(.+)$/);
+        if (leadParen) {
+          cue = leadParen[1].trim();
+          rest = leadParen[2].trim();
+        }
+      }
+      return { speaker: candidate, deliveryCue: cue, text: rest };
+    }
+  }
+
+  return { speaker: null, text: line };
+}
+
+/**
+ * Parses speaker -> Gemini voiceName mappings from markdown tables in SCRIPT.md or VO_SHEET.md
+ * (e.g. a table with columns `Pembicara` / `Tokoh` and `Suara` / `Voice`).
+ */
+export function parseSpeakerVoiceTable(markdown: string): Record<string, string> {
+  const validVoices = new Map<string, string>();
+  for (const v of GEMINI_VOICES) validVoices.set(v.name.toLowerCase(), v.name);
+
+  const map: Record<string, string> = {};
+  const lines = markdown.split(/\r?\n/);
+  let headers: string[] | null = null;
+  let speakerIdx = -1;
+  let voiceIdx = -1;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line.startsWith("|") || !line.endsWith("|")) {
+      headers = null;
+      speakerIdx = -1;
+      voiceIdx = -1;
+      continue;
+    }
+    const cells = line
+      .slice(1, -1)
+      .split("|")
+      .map((c) => c.trim());
+    if (cells.filter(Boolean).every((c) => /^:?-{2,}:?$/.test(c))) continue;
+
+    if (!headers) {
+      const lower = cells.map((c) => c.toLowerCase());
+      const sIdx = lower.findIndex((h) => /pembicara|speaker|tokoh|karakter|peran/.test(h));
+      const vIdx = lower.findIndex((h) => /suara|voice|tts/.test(h));
+      if (sIdx >= 0 && vIdx >= 0) {
+        headers = lower;
+        speakerIdx = sIdx;
+        voiceIdx = vIdx;
+      }
+      continue;
+    }
+
+    const rawSpeaker = cells[speakerIdx] ?? "";
+    const rawVoice = cells[voiceIdx] ?? "";
+    const spk = normalizeSpeakerName(rawSpeaker);
+    if (!spk || spk.startsWith("<")) continue;
+
+    const voiceTokens = rawVoice.replace(/[`*_]/g, " ").match(/[A-Za-z]+/g) ?? [];
+    for (const tok of voiceTokens) {
+      const matched = validVoices.get(tok.toLowerCase());
+      if (matched) {
+        map[spk] = matched;
+        break;
+      }
+    }
+  }
+
+  return map;
+}
+
+/**
+ * Resolves a deterministic, distinct Gemini voiceName for every speaker in the script.
+ */
+export function resolveSpeakerVoiceMap(
+  speakers: string[],
+  opts?: {
+    defaultNarratorVoice?: string;
+    tableMap?: Record<string, string>;
+    overrideMap?: Record<string, string>;
+  }
+): Record<string, string> {
+  const narratorVoice = opts?.defaultNarratorVoice?.trim() || "Charon";
+  const resolved: Record<string, string> = {};
+  const usedVoices = new Set<string>();
+
+  const normalizedOverride: Record<string, string> = {};
+  if (opts?.overrideMap) {
+    for (const [k, v] of Object.entries(opts.overrideMap)) {
+      if (v && v.trim()) normalizedOverride[normalizeSpeakerName(k)] = v.trim();
+    }
+  }
+  const normalizedTable: Record<string, string> = {};
+  if (opts?.tableMap) {
+    for (const [k, v] of Object.entries(opts.tableMap)) {
+      if (v && v.trim()) normalizedTable[normalizeSpeakerName(k)] = v.trim();
+    }
+  }
+
+  // First pass: apply explicit overrides, table hints, and NARATOR default
+  for (const raw of speakers) {
+    const spk = normalizeSpeakerName(raw);
+    if (!spk) continue;
+    const explicit = normalizedOverride[spk] || normalizedTable[spk];
+    if (explicit) {
+      resolved[spk] = explicit;
+      usedVoices.add(explicit);
+    } else if (/^(NARATOR|NARRATOR)$/.test(spk)) {
+      resolved[spk] = narratorVoice;
+      usedVoices.add(narratorVoice);
+    }
+  }
+
+  // Second pass: auto-assign contrasting voices to remaining speakers
+  let poolIdx = 0;
+  for (const raw of speakers) {
+    const spk = normalizeSpeakerName(raw);
+    if (!spk || resolved[spk]) continue;
+    let pick: string | undefined;
+    for (let attempt = 0; attempt < AUTO_CHARACTER_VOICE_POOL.length; attempt++) {
+      const candidate = AUTO_CHARACTER_VOICE_POOL[(poolIdx + attempt) % AUTO_CHARACTER_VOICE_POOL.length];
+      if (!usedVoices.has(candidate)) {
+        pick = candidate;
+        poolIdx = (poolIdx + attempt + 1) % AUTO_CHARACTER_VOICE_POOL.length;
+        break;
+      }
+    }
+    if (!pick) {
+      pick = AUTO_CHARACTER_VOICE_POOL[poolIdx % AUTO_CHARACTER_VOICE_POOL.length];
+      poolIdx += 1;
+    }
+    resolved[spk] = pick;
+    usedVoices.add(pick);
+  }
+
+  return resolved;
+}
+
+/**
+ * Extracts clean spoken segments, speaker tags & explicit pause durations from VO_SHEET.md or SCRIPT.md.
  * Adjacent pauses (e.g. Beat 4 ending `[jeda 0.6s]` + Beat 5 opening `[jeda 1.2s — HENING]`)
  * take `Math.max` instead of summing so silences stay crisp and accurate.
  */
@@ -67,7 +349,12 @@ export function parseVoSegments(markdown: string): VoSegment[] {
   const isVoSheet = /^#\s+Lembar\s+Rekam\s+VO/im.test(markdown);
   const segments: VoSegment[] = [];
 
-  const pushTextWithPauses = (rawText: string, beatHint: string) => {
+  const pushTextWithPauses = (
+    rawText: string,
+    beatHint: string,
+    speaker?: string,
+    deliveryCue?: string
+  ) => {
     const cleaned = rawText
       .replace(/<!--[\s\S]*?-->/g, " ")
       .replace(/\*\*/g, "")
@@ -83,7 +370,14 @@ export function parseVoSegments(markdown: string): VoSegment[] {
       const before = cleaned.slice(lastIdx, m.index).replace(/\[[^\]]+\]/g, "").trim();
       const pauseSec = Math.min(2.5, Math.max(0.1, parseFloat(m[1].replace(",", "."))));
       if (before) {
-        segments.push({ text: before, pauseAfterSec: pauseSec, beatHint, isExplicitPause: true });
+        segments.push({
+          text: before,
+          pauseAfterSec: pauseSec,
+          beatHint,
+          isExplicitPause: true,
+          speaker,
+          deliveryCue,
+        });
       } else if (segments.length > 0) {
         // Adjacent pause (e.g., end of Beat 4 + start of Beat 5 HENING): use MAX, never SUM!
         const prev = segments[segments.length - 1];
@@ -94,18 +388,51 @@ export function parseVoSegments(markdown: string): VoSegment[] {
     }
     const tail = cleaned.slice(lastIdx).replace(/\[[^\]]+\]/g, "").trim();
     if (tail) {
-      segments.push({ text: tail, pauseAfterSec: 0.22, beatHint, isExplicitPause: false });
+      segments.push({
+        text: tail,
+        pauseAfterSec: 0.24,
+        beatHint,
+        isExplicitPause: false,
+        speaker,
+        deliveryCue,
+      });
     }
   };
 
+  const processLines = (lines: string[], beatHint: string) => {
+    let activeSpeaker: string | undefined;
+    let activeCue: string | undefined;
+    let buf: string[] = [];
+
+    const flush = () => {
+      if (buf.length > 0) {
+        pushTextWithPauses(buf.join(" "), beatHint, activeSpeaker, activeCue);
+        buf = [];
+      }
+    };
+
+    for (const raw of lines) {
+      const parsed = parseSpeakerLine(raw);
+      if (parsed.speaker) {
+        flush();
+        activeSpeaker = parsed.speaker;
+        activeCue = parsed.deliveryCue;
+        if (parsed.text) buf.push(parsed.text);
+      } else {
+        buf.push(parsed.text);
+      }
+    }
+    flush();
+  };
+
   if (isVoSheet) {
-    const splitIdx = markdown.search(/^##\s+.*Teks\s+VO/im);
+    const splitIdx = markdown.search(/^##\s+.*Teks\s+(?:VO|Naskah|Dialog)/im);
     const body = splitIdx >= 0 ? markdown.slice(splitIdx).replace(/^##[^\n]*\n?/, "") : markdown;
     let currentBeat = "";
     let buf: string[] = [];
     const flush = () => {
       if (buf.length > 0) {
-        pushTextWithPauses(buf.join(" "), currentBeat);
+        processLines(buf, currentBeat);
         buf = [];
       }
     };
@@ -130,25 +457,29 @@ export function parseVoSegments(markdown: string): VoSegment[] {
   let inBody = false;
   const flush = () => {
     if (buf.length > 0) {
-      pushTextWithPauses(buf.join(" "), currentBeat);
+      processLines(buf, currentBeat);
       buf = [];
     }
   };
 
   for (const rawLine of markdown.split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (/^##\s+.*(naskah|teks\s+vo)/i.test(line)) {
+    if (/^##\s+.*(naskah|storyboard|teks\s+vo|dialog)/i.test(line)) {
       inBody = true;
       continue;
     }
-    if (inBody && /^##\s+.*(ringkasan|daftar\s+shot|catatan\s+akhir)/i.test(line)) {
+    if (inBody && /^##\s+.*(ringkasan|daftar\s+shot|catatan\s+akhir|kontrak\s+produksi)/i.test(line)) {
       flush();
       inBody = false;
       continue;
     }
     if (/^#{2,4}\s+/.test(line)) {
       const h = line.replace(/^#{2,4}\s+/, "").trim();
-      if (/\b(beat|hook|latar|eskalasi|gagal|lelucon|ironi|analogi|penjelasan|akibat|penutup|babak)\b/i.test(h)) {
+      if (
+        /\b(beat|hook|latar|eskalasi|gagal|lelucon|ironi|analogi|penjelasan|akibat|penutup|babak|adegan|scene|pembuka|perkenalan|konflik|klimaks|resolusi|ending)\b/i.test(
+          h
+        )
+      ) {
         flush();
         currentBeat = h;
         inBody = true;
@@ -165,7 +496,7 @@ export function parseVoSegments(markdown: string): VoSegment[] {
   flush();
 
   if (segments.length === 0 && markdown.trim()) {
-    pushTextWithPauses(markdown, "Narasi");
+    processLines(markdown.split(/\r?\n/), "Narasi");
   }
   return segments;
 }
@@ -578,6 +909,7 @@ export async function callGeminiTtsOnce(opts: {
 
 export interface GenerateVoResult {
   wavPath: string;
+  timelinePath?: string;
   durationSec: number;
   frames30fps: number;
   sampleRate: number;
@@ -591,10 +923,14 @@ export interface GenerateVoResult {
   mode: TtsSynthMode;
   speedMode: TtsSpeedMode;
   exceeds10Min: boolean;
+  isMultiSpeaker: boolean;
+  speakersUsed: Array<{ speaker: string; voiceName: string; lines: number }>;
 }
 
 /**
  * Generates `voice/voice.wav` from markdown (VO_SHEET.md or SCRIPT.md) using Gemini TTS.
+ * Automatically switches to multi-speaker synthesis (distinct Gemini voice per character +
+ * exact `voice/dialogue_timeline.json`) whenever >= 2 speakers are tagged in the script.
  */
 export async function generateProjectVoWav(opts: {
   apiKey: string;
@@ -605,6 +941,8 @@ export async function generateProjectVoWav(opts: {
   styleInstruction?: string;
   mode?: TtsSynthMode;
   speedMode?: TtsSpeedMode;
+  speakerVoices?: Record<string, string>;
+  speakerStyles?: Record<string, string>;
 }): Promise<GenerateVoResult> {
   const model = opts.model?.trim() || "gemini-3.8-flash-tts";
   const voiceName = opts.voiceName?.trim() || "Charon";
@@ -621,13 +959,45 @@ export async function generateProjectVoWav(opts: {
     .map((s) => s.text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g)?.length ?? 0)
     .reduce((a, b) => a + b, 0);
 
-  let rawParts: Array<{ pcm: Uint8Array; pauseAfterSec: number }> = [];
+  const uniqueSpeakers: string[] = [];
+  const seenSpk = new Set<string>();
+  for (const s of segments) {
+    const spk = s.speaker ? normalizeSpeakerName(s.speaker) : "";
+    if (spk && !seenSpk.has(spk)) {
+      seenSpk.add(spk);
+      uniqueSpeakers.push(spk);
+    }
+  }
+  const isMultiSpeaker = uniqueSpeakers.length >= 2;
+  const tableVoiceMap = parseSpeakerVoiceTable(opts.markdown);
+  const resolvedVoiceMap = isMultiSpeaker
+    ? resolveSpeakerVoiceMap(uniqueSpeakers, {
+        defaultNarratorVoice: voiceName,
+        tableMap: tableVoiceMap,
+        overrideMap: opts.speakerVoices,
+      })
+    : { [uniqueSpeakers[0] || "NARATOR"]: voiceName };
+
+  const normalizedSpeakerStyles: Record<string, string> = {};
+  if (opts.speakerStyles) {
+    for (const [k, v] of Object.entries(opts.speakerStyles)) {
+      if (v && v.trim()) normalizedSpeakerStyles[normalizeSpeakerName(k)] = v.trim();
+    }
+  }
+
+  let rawParts: Array<{
+    pcm: Uint8Array;
+    pauseAfterSec: number;
+    speaker: string;
+    voiceName: string;
+    text: string;
+  }> = [];
   let sampleRate = 24000;
   let synthCount = 0;
   let usedModel = model;
   let fallbackFrom: string | undefined;
 
-  if (mode === "single_pass") {
+  if (!isMultiSpeaker && mode === "single_pass") {
     const combinedText = segments
       .map((s) => (s.pauseAfterSec >= 0.9 ? `${s.text}\n\n...` : s.text))
       .join("\n\n");
@@ -641,49 +1011,90 @@ export async function generateProjectVoWav(opts: {
     sampleRate = res.sampleRate;
     usedModel = res.resolvedModel;
     if (res.fallbackFrom) fallbackFrom = res.fallbackFrom;
-    rawParts = [{ pcm: res.pcm, pauseAfterSec: 0.1 }];
+    rawParts = [
+      {
+        pcm: res.pcm,
+        pauseAfterSec: 0.1,
+        speaker: uniqueSpeakers[0] || "NARATOR",
+        voiceName,
+        text: combinedText,
+      },
+    ];
     synthCount = 1;
   } else {
     // Smart consistent batching:
-    // Keep up to 260 words in ONE continuous API call so voice timbre stays rock-steady,
-    // splitting ONLY at dramatic pauses >= 1.0s (e.g. Beat 5 HENING 1.2s) or long-form 260-word bounds!
-    const batches: VoSegment[] = [];
+    // - Single-speaker: keeps up to 260 words in ONE continuous API call, splitting only on HENING >= 1s
+    // - Multi-speaker: switches API call whenever speaker (or explicit emotion cue) changes so each
+    //   character speaks with its own distinct Gemini voiceName & balanced RMS loudness!
+    const batches: Array<VoSegment & { speakerKey: string }> = [];
     for (const seg of segments) {
+      const speakerKey = seg.speaker ? normalizeSpeakerName(seg.speaker) : uniqueSpeakers[0] || "NARATOR";
       const prev = batches[batches.length - 1];
       const prevWords = prev ? (prev.text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g)?.length ?? 0) : 0;
       const segWords = seg.text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g)?.length ?? 0;
-      const shouldKeepMerged = prev && prev.pauseAfterSec < 0.95 && prevWords + segWords <= 260;
+      const sameSpeaker = prev && prev.speakerKey === speakerKey;
+      const sameCue = prev && (prev.deliveryCue || "") === (seg.deliveryCue || "");
+      const shouldKeepMerged =
+        prev &&
+        sameSpeaker &&
+        sameCue &&
+        prev.pauseAfterSec < 0.95 &&
+        prevWords + segWords <= 260;
+
       if (shouldKeepMerged) {
         prev.text = `${prev.text}\n${seg.text}`;
         prev.pauseAfterSec = seg.pauseAfterSec;
         prev.isExplicitPause = seg.isExplicitPause;
       } else {
-        batches.push({ ...seg });
+        // Give natural breathing space (~0.30s) when speaker switches unless explicit pause is set
+        if (prev && !sameSpeaker && !prev.isExplicitPause) {
+          prev.pauseAfterSec = Math.max(prev.pauseAfterSec, 0.3);
+        }
+        batches.push({ ...seg, speakerKey });
       }
     }
 
-    // Use ONE locked style across all chunks (prevents vocal proximity/timbre jumps between chunks!)
-    const lockedStyle = styleInstruction.trim();
+    const baseStyle =
+      styleInstruction.trim() || (isMultiSpeaker ? DEFAULT_DIALOGUE_STYLE : DEFAULT_STYLE_INSTRUCTION);
+
     for (const batch of batches) {
+      const spkVoice = resolvedVoiceMap[batch.speakerKey] || voiceName;
+      const spkStyleParts: string[] = [];
+      if (normalizedSpeakerStyles[batch.speakerKey]) {
+        spkStyleParts.push(normalizedSpeakerStyles[batch.speakerKey]);
+      } else if (baseStyle) {
+        spkStyleParts.push(baseStyle);
+      }
+      if (batch.deliveryCue) {
+        spkStyleParts.push(`emotion/delivery: ${batch.deliveryCue}`);
+      }
+      const effectiveBatchStyle = spkStyleParts.join(", ");
+
       const res = await callGeminiTtsOnce({
         apiKey: opts.apiKey,
         model: usedModel,
-        voiceName,
+        voiceName: spkVoice,
         text: batch.text,
-        styleInstruction: lockedStyle,
+        styleInstruction: effectiveBatchStyle,
       });
       sampleRate = res.sampleRate;
       usedModel = res.resolvedModel;
       if (res.fallbackFrom) fallbackFrom = res.fallbackFrom;
-      rawParts.push({ pcm: res.pcm, pauseAfterSec: batch.pauseAfterSec });
+      rawParts.push({
+        pcm: res.pcm,
+        pauseAfterSec: batch.pauseAfterSec,
+        speaker: batch.speakerKey,
+        voiceName: spkVoice,
+        text: batch.text,
+      });
       synthCount += 1;
     }
   }
 
   // Trim silences cleanly; keep speech at 1.0x natural speed unless user explicitly picks a manual speed boost
   const trimmedParts = rawParts.map((p) => ({
+    ...p,
     pcm: trimSilencePcm16(p.pcm, sampleRate, -42, 25),
-    pauseAfterSec: p.pauseAfterSec,
   }));
 
   const parsedSpeed = parseFloat(speedMode);
@@ -694,11 +1105,36 @@ export async function generateProjectVoWav(opts: {
     Math.abs(appliedTempo - 1.0) >= 0.025
       ? await Promise.all(
           trimmedParts.map(async (p) => ({
+            ...p,
             pcm: await applyTempoPcm16(p.pcm, sampleRate, appliedTempo),
-            pauseAfterSec: p.pauseAfterSec,
           }))
         )
       : trimmedParts;
+
+  // Build exact dialogue timeline while concatenating chunks
+  const timeline: DialogueTimelineEntry[] = [];
+  let cursorSec = 0;
+  tempoAdjustedParts.forEach((part, idx) => {
+    const speechDur = part.pcm.length / 2 / sampleRate;
+    const startSec = Math.round(cursorSec * 1000) / 1000;
+    const endSec = Math.round((cursorSec + speechDur) * 1000) / 1000;
+    timeline.push({
+      index: idx + 1,
+      speaker: part.speaker,
+      voiceName: part.voiceName,
+      startSec,
+      endSec,
+      startFrame: Math.round(startSec * 30),
+      endFrame: Math.round(endSec * 30),
+      text: part.text.replace(/\s+/g, " ").trim(),
+    });
+    const rawPause =
+      idx === tempoAdjustedParts.length - 1
+        ? Math.max(0.08, Math.min(part.pauseAfterSec, 0.25))
+        : part.pauseAfterSec;
+    const exactGapSec = idx === tempoAdjustedParts.length - 1 ? rawPause : Math.max(0, rawPause - 0.05);
+    cursorSec += speechDur + exactGapSec;
+  });
 
   const finalPcm = concatPcmWithPauses(tempoAdjustedParts, sampleRate);
   const wavBytes = encodeWavPcm16Mono(finalPcm, sampleRate);
@@ -706,12 +1142,43 @@ export async function generateProjectVoWav(opts: {
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   writeFileSync(opts.outputWavPath, wavBytes);
 
+  let timelinePath: string | undefined;
+  if (isMultiSpeaker) {
+    timelinePath = join(outDir, "dialogue_timeline.json");
+    writeFileSync(
+      timelinePath,
+      JSON.stringify(
+        {
+          fps: 30,
+          sampleRate,
+          speakers: resolvedVoiceMap,
+          entries: timeline,
+        },
+        null,
+        2
+      ),
+      "utf-8"
+    );
+  }
+
   const durationSec = Math.round((finalPcm.length / 2 / sampleRate) * 100) / 100;
   const frames30fps = Math.round(durationSec * 30);
   const wordsPerSec = durationSec > 0 ? Math.round((totalWordCount / durationSec) * 100) / 100 : 0;
 
+  const speakerCounts = new Map<string, number>();
+  for (const seg of segments) {
+    const spk = seg.speaker ? normalizeSpeakerName(seg.speaker) : uniqueSpeakers[0] || "NARATOR";
+    speakerCounts.set(spk, (speakerCounts.get(spk) ?? 0) + 1);
+  }
+  const speakersUsed = [...speakerCounts.entries()].map(([speaker, lines]) => ({
+    speaker,
+    voiceName: resolvedVoiceMap[speaker] || voiceName,
+    lines,
+  }));
+
   return {
     wavPath: opts.outputWavPath,
+    timelinePath,
     durationSec,
     frames30fps,
     sampleRate,
@@ -725,6 +1192,8 @@ export async function generateProjectVoWav(opts: {
     mode,
     speedMode,
     exceeds10Min: durationSec > 600,
+    isMultiSpeaker,
+    speakersUsed,
   };
 }
 
