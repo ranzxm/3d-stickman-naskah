@@ -1,0 +1,20 @@
+{
+  "name": "3d-stickman-naskah-studio",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:ui": "bun run scripts/build-ui.ts",
+    "start": "bun run server/index.ts",
+    "web": "bun run server/web.ts",
+    "web:open": "bun run server/web.ts -- --open",
+    "install:codex": "bun run scripts/install-external.ts -- --target codex",
+    "install:opencode": "bun run scripts/install-external.ts -- --target opencode",
+    "export:portable": "bun run scripts/install-external.ts -- --target portable"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "zod": "^3.24.2"
+  }
+}

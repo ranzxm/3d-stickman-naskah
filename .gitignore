@@ -1,0 +1,17 @@
+# Dependencies & generated portable exports
+studio/node_modules/
+studio/dist/portable-bundle/
+
+# Local runtime state & secrets (never commit!)
+studio/data/
+**/secrets.json
+**/state.json
+.env
+.env.*
+
+# Media & OS artifacts
+*.wav
+*.mp3
+*.mp4
+.DS_Store
+Thumbs.db

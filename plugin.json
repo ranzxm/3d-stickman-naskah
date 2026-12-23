@@ -1,0 +1,14 @@
+{
+  "name": "3d-stickman-naskah",
+  "displayName": "3D Stickman Naskah",
+  "version": "1.2.0",
+  "author": "ranzxm",
+  "repository": "https://github.com/ranzxm/3d-stickman-naskah",
+  "description": "Studio GUI interaktif + pembuat naskah & generator VO AI (Gemini Native TTS) untuk skill 3d-stickman: riset fakta bersumber, editor SCRIPT.md + dashboard QA 8-beat live, sintesis voice/voice.wav dengan jeda presisi, ekspor 1-klik Google AI Studio, dan mode Standalone Web GUI untuk OpenCode/Codex.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Buka GUI 3D Stickman Studio untuk merancang naskah & generate VO Gemini TTS",
+    "Buatkan naskah 3D Stickman 9:16 (90 detik) tentang kegagalan Jembatan Tacoma Narrows 1940 lalu siapkan VO Gemini TTS",
+    "Carikan 5 ide cerita sejarah atau sains yang paling cocok untuk video 3D Stickman"
+  ]
+}

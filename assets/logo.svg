@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Subtle light halo outline so dark plum strokes pop on dark themes while staying clean on light themes -->
+  <g stroke="#FFFDF7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity="0.92">
+    <rect x="46" y="18" width="62" height="82" rx="10" transform="rotate(6 77 59)"/>
+    <path d="M24 68 C22 50 48 48 50 68 C51 82 47 95 37 95 C27 95 25 82 24 68 Z"/>
+    <ellipse cx="37" cy="40" rx="17" ry="16"/>
+  </g>
+
+  <!-- Script page card (SCRIPT.md) -->
+  <g transform="rotate(6 77 59)">
+    <rect x="46" y="18" width="62" height="82" rx="10" fill="#FAF4E6" stroke="#241726" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Header accent strip -->
+    <rect x="54" y="27" width="46" height="11" rx="4" fill="#E8BC4C" stroke="#241726" stroke-width="2.5"/>
+    <!-- Beat lines -->
+    <line x1="56" y1="49" x2="96" y2="49" stroke="#241726" stroke-width="3.8" stroke-linecap="round"/>
+    <line x1="56" y1="60" x2="90" y2="60" stroke="#2F4F9A" stroke-width="3.8" stroke-linecap="round"/>
+    <line x1="56" y1="71" x2="98" y2="71" stroke="#241726" stroke-width="3.8" stroke-linecap="round"/>
+    <line x1="56" y1="82" x2="82" y2="82" stroke="#C4482C" stroke-width="3.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 3D Stickman character (bean head + bean body + ink-dot hands + crown) -->
+  <g>
+    <!-- Legs -->
+    <path d="M32 92 L28 111" stroke="#241726" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M43 92 L47 111" stroke="#241726" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse cx="26" cy="112" rx="5.5" ry="3.2" fill="#241726"/>
+    <ellipse cx="49" cy="112" rx="5.5" ry="3.2" fill="#241726"/>
+
+    <!-- Bean torso (warm red-terracotta coat) -->
+    <path d="M24 68 C22 52 50 52 50 69 C50 84 46 95 37 95 C28 95 25 84 24 68 Z" fill="#C4482C" stroke="#241726" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Gold sash -->
+    <path d="M27 63 L48 84" stroke="#E8BC4C" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Back arm -->
+    <path d="M25 69 Q16 78 21 88" stroke="#241726" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <circle cx="21" cy="88" r="3.6" fill="#241726"/>
+
+    <!-- Front arm holding gold pencil pointing at script -->
+    <path d="M48 70 Q59 74 68 68" stroke="#241726" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <circle cx="68" cy="68" r="3.8" fill="#241726"/>
+
+    <!-- Pencil / Pen -->
+    <g transform="translate(68 68) rotate(-32)">
+      <rect x="-4" y="-14" width="8" height="28" rx="2.5" fill="#2F4F9A" stroke="#241726" stroke-width="3"/>
+      <polygon points="-4,14 4,14 0,22" fill="#E8BC4C" stroke="#241726" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="0" cy="21" r="1.4" fill="#241726"/>
+    </g>
+
+    <!-- Bean head -->
+    <path d="M21 41 C20 28 31 23 39 24 C48 25 55 32 54 42 C53 52 45 57 36 57 C27 57 22 51 21 41 Z" fill="#FFE2C2" stroke="#241726" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Deadpan lidded eyes + slight smirk -->
+    <line x1="29" y1="38" x2="36" y2="38" stroke="#241726" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="33" cy="40.5" r="2.1" fill="#241726"/>
+    <line x1="41" y1="38" x2="48" y2="38" stroke="#241726" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="44" cy="40.5" r="2.1" fill="#241726"/>
+    <path d="M35 48 Q40 50.5 45 47.5" stroke="#241726" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+
+    <!-- Mini gold crown (Vasa signature) -->
+    <path d="M26 26 L24 14 L32 20 L37 12 L42 20 L50 14 L48 26 Z" fill="#E8BC4C" stroke="#241726" stroke-width="3.2" stroke-linejoin="round"/>
+  </g>
+</svg>
