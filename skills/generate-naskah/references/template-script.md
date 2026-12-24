@@ -1,4 +1,4 @@
-# Template Baku v2.0: `SCRIPT.md` (*Director's Spectacle Blueprint*) dan `VO_SHEET.md`
+# Template Baku v3.0: `SCRIPT.md` (*Director's Spectacle Blueprint*) dan `VO_SHEET.md`
 
 Ikuti struktur markdown ini agar:
 1. Memberikan instruksi visual, kamera, karakter, dan efek yang **padat, heboh, dan konkret**
@@ -14,6 +14,7 @@ Ikuti struktur markdown ini agar:
 # Naskah 3D Stickman: <Judul Film>
 
 - **Slug Proyek:** `<slug-film>`
+- **Gaya Visual:** `stylized3d` <!-- default v3.0: Dunia 3D PBR + Kartun 2D Modern cartoon.ts; atau `toon2d` klasik Vasa -->
 - **Format:** `9:16` <!-- atau `16:9` jika diminta user -->
 - **Target Durasi:** `90 detik` <!-- maks mutlak 600 detik / 10 menit -->
 - **Bahasa VO:** `Indonesia`
@@ -131,15 +132,15 @@ Ikuti struktur markdown ini agar:
 
 ---
 
-## 5. Kontrak Produksi untuk `3d-stickman` (Wajib Diterapkan di Kode!)
+## 5. Kontrak Produksi untuk `3d-stickman` v3.0 (Wajib Diterapkan di Kode!)
 
-Bagian ini menjadi checklist wajib bagi agen `3d-stickman` saat menulis `toon.ts`, `cast.ts`, `world.ts`, `story.ts`, dan `film_audio.py`:
+Bagian ini menjadi checklist wajib bagi agen `3d-stickman` v3.0 saat menulis `format.ts`, `cast.ts`, `world.ts`, `story.ts`, dan `film_audio.py`:
 
-- **Karakter Anti-Monoton (`toon.ts` v2.0 Built-In):** Terapkan seluruh spesifikasi `Outfit.hat` (`HatKind`), `Outfit.style` (`OutfitStyle` + `cape`), aksesoris wajah (`glasses`/`faceAcc`/`beard`/`eyebrows_bushy`/`bandaid`), `prop` tangan, serta `diverseFolk(v, era)` untuk kerumunan. Dilarang menyamakan rambut/baju antar-tokoh utama atau mengkloning satu outfit untuk kerumunan!
-- **Efek 2D High-Impact (`toon.ts` v2.0 Built-In):** Import dan pasang seluruh fungsi `fx*` yang terdaftar di Bagian 2D (`fxExplosion`, `fxSpeedLines`, `fxPaperFly`, `fxDebris`, `fxSweat`, `fxExclaim`, dll.) dengan waktu terkuantisasi `q(u, 30)`.
-- **Kinetika Properti & Skala Dunia di `world.ts`:** Animasikan minimal 3–5 bagian bergerak pada properti hero di `pose(state)`, gunakan `InstancedMesh` untuk objek massal, sertakan objek `FOREGROUND`, dan **jangan menyederhanakan adegan outdoor menjadi ruangan kotak polos**.
-- **Kepadatan Kamera, Cahaya & Benturan di `story.ts`:** Pertahankan minimal **18–24 shot** (untuk 90 dtk), minimal **4–8 titik `KICKS`**, `FLASH_AT`, `XFADE`, variasi cahaya `day` / `golden` / `overcast` / `night`, *Aerial Crane Sweep* di awal, dan *Grand Crane Pull-Out* di akhir.
-- **Audio Multi-Layer di `film_audio.py`:** Lapiskan SFX benturan + reaksi kerumunan + musik orisinal + **`HENING 1.2s` mutlak** sebelum Beat 5.
+- **Dual Visual Style & Dunia 3D (`format.ts` & `world.ts`):** Pilih `STYLE = "stylized3d"` (default v3.0: `buildTerrainMesh`, `createStylizedWater`, `FoliageBuilder`, `WeatherSystem`, `CutawayRoom`, lampu lokal HDR Bloom) atau `"toon2d"` klasik; animasikan minimal 3–5 bagian bergerak pada properti hero, gunakan `InstancedMesh` / aset `.glb` bila relevan, sertakan `FOREGROUND`, dan **jangan menyederhanakan adegan outdoor menjadi ruangan kotak polos**.
+- **Karakter Anti-Monoton (`cartoon.ts` Default v3.0 / `core.ts` Klasik):** Terapkan variasi `hairStyle` (11 gaya termasuk `helmet`), `topStyle` (7), `bottomStyle` (4), 13 pose (`walk`, `sprint` 2-Bone IK, `jump_joy`, `sit`, `drive`, `sleep` auto-horizontal, dll.), ekspresi (`sleep`/`snore` + `visemeAt()` lip-sync), atau `Outfit.hat`/`Outfit.style`/`prop`/`diverseFolk(v, era)` pada mode klasik. Dilarang menyamakan rambut/baju antar-tokoh utama atau mengkloning kerumunan!
+- **Efek 2D High-Impact (`engine/toon` v3.0 — 37 `fx*`):** Import dan pasang seluruh fungsi `fx*` yang terdaftar di Bagian 2D (`fxExplosion`, `fxSpeedLines`, `fxPaperFly`, `fxDebris`, `fxSweat`, `fxExclaim`, `fxZzz`, dll.) dengan waktu terkuantisasi `q(u, 30)`.
+- **Kepadatan Kamera, Cahaya & Benturan di `story.ts`:** Pertahankan minimal **18–24 shot** (untuk 90 dtk), minimal **4–8 titik `KICKS`**, `FLASH_AT`, `XFADE`, variasi 5 preset cahaya (`day` / `golden` / `overcast` / `night` / `space`), *Aerial Crane Sweep* di awal, dan *Grand Crane Pull-Out* di akhir.
+- **Audio Multi-Layer di `film_audio.py` (`mixer.py` v3.0):** Pilih genre musik sesuai niche (`nusantara`/`komedi_dialog`/`sains_tech`/`tegang_misteri`/`dokumenter_sejarah`), lapiskan SFX benturan + reaksi kerumunan + musik orisinal + **`HENING 1.2s` mutlak** sebelum Beat 5.
 ```
 
 ---

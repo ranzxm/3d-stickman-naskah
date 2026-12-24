@@ -13,7 +13,7 @@ function printReport(filePath: string, res: AnalysisResult) {
   const f = res.frames30fps;
   const sp = res.spectacle;
   const dlg = res.dialogue;
-  console.log(`=== QA Naskah 3D Stickman v2.1 [${res.status}] ===`);
+  console.log(`=== QA Naskah 3D Stickman v3.0 [${res.status}] ===`);
   console.log(`Berkas        : ${filePath} (${res.mode} · ${res.scriptStyle === "cerita_dialog" ? "Cerita & Dialog" : "Dokumenter 1 Narator"})`);
   console.log(`Format        : ${res.format}${res.targetSec ? ` | Target: ${Math.round(res.targetSec)} dtk` : ""}`);
   console.log(`Kata VO       : ${res.totalWords} kata | Jeda: ${res.totalPausesSec} dtk | Kata Pemicu: ${res.totalCueWords}`);

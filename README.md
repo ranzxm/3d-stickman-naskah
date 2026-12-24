@@ -1,18 +1,18 @@
-# 3D Stickman Naskah (`3d-stickman-naskah`)
+# 3D Stickman Naskah (`3d-stickman-naskah` v3.0)
 
-Plugin Antigravity khusus **Praproduksi** untuk meriset, merancang, menulis, dan mengaudit naskah cerita video kartun yang 100% sinkron dengan repo produksi pendamping **[`ranzxm/3d-stickman` v2.0](https://github.com/ranzxm/3d-stickman)** (gaya film *Kapal Vasa 1628* — tokoh stickman 2D berkepala kacang di dunia 3D berwarna, Remotion + Three.js).
+Plugin Antigravity khusus **Praproduksi** (*3D Skenario Studio*) untuk meriset, merancang, menulis, dan mengaudit naskah cerita video kartun yang 100% sinkron dengan repo produksi pendamping **[`ranzxm/3d-stickman` v3.0](https://github.com/ranzxm/3d-stickman)** (Dual Visual Style: **`stylized3d`** Dunia 3D Stylized PBR tanpa Blender + Karakter Kartun 2D Vektor Modern `cartoon.ts` 13 pose termasuk `sit`/`drive`/`sleep` + `helmet`, maupun **`toon2d`** klasik ala *Kapal Vasa 1628* + aset `.glb`).
 
-> **Arsitektur 2 Repo Terpisah & Sinkron:**
-> - **`ranzxm/3d-stickman-naskah`** *(repo ini)* — Praproduksi: riset ide 18 niche, `SCRIPT.md` v2.0, `VO_SHEET.md`, Studio GUI, & Gemini TTS (ringan, hanya butuh Bun).
-> - **[`ranzxm/3d-stickman`](https://github.com/ranzxm/3d-stickman)** — Produksi & Render 3D: mesin Three.js + Remotion + `toon.ts` v2.0 (29 rambut/topi, 13 gaya pakaian, 20 properti tangan, `diverseFolk()`, 34 `fx*`, & 4 preset cahaya `day`/`golden`/`overcast`/`night`).
+> **Arsitektur 2 Repo Terpisah & Sinkron (v3.0):**
+> - **`ranzxm/3d-stickman-naskah`** *(repo ini)* — Praproduksi: riset ide 18 niche + 8 genre cerita, `SCRIPT.md` v3.0, `VO_SHEET.md`, Studio GUI (Katalog Mesin 8 Kategori), QA Analyzer v3.0, & Gemini TTS Multi-Speaker (ringan, hanya butuh Bun).
+> - **[`ranzxm/3d-stickman`](https://github.com/ranzxm/3d-stickman)** — Produksi & Render 3D: mesin Three.js + Remotion v3.0 (`cartoon.ts` 2-Pass Union + 2-Bone IK + 11 rambut/helm + 13 pose `sit`/`drive`/`sleep` + `barefoot`, `core.ts` klasik 40 rambut/topi + 23 pakaian + 32 prop + `diverseFolk()` + 37 `fx*` termasuk `fxZzz`, 5 preset cahaya `day`/`golden`/`overcast`/`night`/`space`, `sets/` terrain/water/foliage/weather, `.glb`, & `mixer.py` 5 genre musik).
 
 ## Apa yang Tersedia di Plugin Ini?
 
 | Komponen | Nama | Fungsi |
 | :--- | :--- | :--- |
-| **MCP App & Web GUI** | `3D Stickman Studio` (`open_studio` / `bun run web`) | Antarmuka 4 tab di **side pane (`+`)**, **sidebar kiri**, & **browser (`localhost:3456`)**: Form Generator (**Dokumenter 1 Narator** + **Cerita & Dialog Narator + Tokoh**, 18 niche + 8 genre cerita) & Kalkulator Pacing, Editor `SCRIPT.md`/`VO_SHEET.md` + **Spectacle & Character Diversity QA**, **VO & Gemini TTS (Single & Multi-Speaker + Pemetaan Suara Per Tokoh)** + Ekspor 1-Klik Google AI Studio, serta **Katalog Mesin 7 Kategori**. |
+| **MCP App & Web GUI** | `3D Stickman Studio` (`open_studio` / `bun run web`) | Antarmuka 4 tab di **side pane (`+`)**, **sidebar kiri**, & **browser (`localhost:3456`)**: Form Generator (**Dokumenter 1 Narator** + **Cerita & Dialog Narator + Tokoh**, 18 niche + 8 genre cerita) & Kalkulator Pacing, Editor `SCRIPT.md`/`VO_SHEET.md` + **Spectacle & Character Diversity QA v3.0**, **VO & Gemini TTS (Single & Multi-Speaker + Pemetaan Suara Per Tokoh)** + Ekspor 1-Klik Google AI Studio, serta **Katalog Mesin 8 Kategori v3.0** (termasuk Kartun 2D Modern `cartoon.ts`). |
 | **MCP Tool TTS** | `generate_vo_gemini` | Generate audio Voice-Over AI (`voice/voice.wav`, 24 kHz PCM WAV) memakai Gemini Native TTS (`gemini-3.8-flash-tts`, auto-fallback ke `flash-lite` pada 429) dengan jeda presisi untuk `[jeda Xs]` & `HENING` — otomatis mendukung **Multi-Speaker** (suara berbeda per tokoh + `voice/dialogue_timeline.json`) bila ada tag `[NARATOR]:` / `[TOKOH]:`. |
-| **Skill** | `generate-naskah` | Tulis `SCRIPT.md` v2.1 (*Shot-by-Shot Director's Blueprint*, karakter anti-monoton, Kontrak Produksi `3d-stickman`) + `VO_SHEET.md` — baik **Mode Dokumenter (1 Narator, fakta bersumber)** maupun **Mode Cerita & Dialog (Narator + Multi-Tokoh)**. |
+| **Skill** | `generate-naskah` | Tulis `SCRIPT.md` v3.0 (*Shot-by-Shot Director's Blueprint*, Dual Style `stylized3d`/`toon2d`, karakter anti-monoton, Kontrak Produksi `3d-stickman` v3.0) + `VO_SHEET.md` — baik **Mode Dokumenter (1 Narator, fakta bersumber)** maupun **Mode Cerita & Dialog (Narator + Multi-Tokoh)**. |
 | **Skill** | `bedah-naskah` | Audit, upgrade visual/karakter, atau tandai beat naskah draft / transkrip VO / naskah dialog existing agar memenuhi standar sinematik `3d-stickman`. |
 | **Skill** | `ide-topik` | Riset & pitch 3–5 ide kisah nyata (18 niche + kustom) atau ide **Cerita & Dialog** (8 genre fiksi/komedi/petualangan) berintensitas visual tinggi. |
 | **Validator** | `analyze_script.ts` | Validasi durasi/frame (30 fps), 8 beat, fakta bersumber, bebas teks layar, **Skor Intensitas Visual & Variasi Karakter (0–100)**, serta generator perintah `stt.py`. |

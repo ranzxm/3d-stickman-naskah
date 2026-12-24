@@ -244,7 +244,7 @@ let formSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let prompterRaf: number | null = null;
 let prompterLastTs = 0;
 
-const app = new App({ name: "3D Stickman Naskah Studio", version: "2.1.0" }, {});
+const app = new App({ name: "3D Stickman Naskah Studio", version: "3.0.0" }, {});
 
 const IS_STANDALONE_WEB = (() => {
   try {
@@ -373,7 +373,7 @@ function buildGeneratedPrompt(): string {
   if (f.mode === "ide") {
     if (isStory) {
       return [
-        `Gunakan skill ide-topik (v2.1 — Mode Cerita & Dialog) dari plugin 3d-stickman-naskah.`,
+        `Gunakan skill ide-topik (v3.0 — Mode Cerita & Dialog) dari plugin 3d-stickman-naskah.`,
         `Carikan ${f.ideaCount} ide cerita orisinal / dramatisasi dengan **Narator + Dialog Antar-Tokoh** yang seru, kocak/dramatis, dan eksplosif secara visual di dunia 3D Stickman.`,
         `- Genre cerita: ${f.storyGenre || "Komedi & Slapstick"}`,
         `- Format target: ${f.format} (${f.format === "9:16" ? "Shorts/Reels/TikTok, ~60-90 detik" : "YouTube landscape, 3-10 menit"})`,
@@ -383,7 +383,7 @@ function buildGeneratedPrompt(): string {
     const activeNiche =
       f.niche.startsWith("Kustom") && f.customNiche.trim() ? f.customNiche.trim() : f.niche;
     return [
-      `Gunakan skill ide-topik (v2.0) dari plugin 3d-stickman-naskah.`,
+      `Gunakan skill ide-topik (v3.0) dari plugin 3d-stickman-naskah.`,
       `Carikan ${f.ideaCount} ide cerita nyata yang eksplosif secara visual (outdoor megah, aksi kinetik 3D, karakter beragam) untuk video 3D Stickman.`,
       `- Niche/kategori: ${activeNiche}`,
       `- Format target: ${f.format} (${f.format === "9:16" ? "Shorts/Reels/TikTok, ~60-90 detik" : "YouTube landscape, 3-10 menit"})`,
@@ -393,10 +393,10 @@ function buildGeneratedPrompt(): string {
 
   if (f.mode === "bedah") {
     const modeLabel = f.voLocked
-      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO/dialog, hanya upgrade ke storyboard Shot-by-Shot v2.0, skala outdoor, desain karakter anti-monoton, kombo fx* & KICKS, dan Kontrak Produksi 3d-stickman di SCRIPT.md)"
-      : "Mode B — Draft naskah boleh dipoles dan di-upgrade penuh ke standar v2.1 (Shot-by-Shot 18+ shot, karakter anti-monoton, kombo fx* & KICKS, mendukung 1 Narator maupun Cerita & Dialog multi-speaker `[NARATOR]:` / `[TOKOH]:`, dan Kontrak Produksi) ke SCRIPT.md & VO_SHEET.md";
+      ? "Mode A — VO SUDAH DIREKAM (JANGAN mengubah satu kata pun dari teks VO/dialog, hanya upgrade ke storyboard Shot-by-Shot v3.0 Dual Style stylized3d/toon2d, skala outdoor, desain karakter anti-monoton cartoon.ts/core.ts, kombo fx* & KICKS, dan Kontrak Produksi 3d-stickman v3.0 di SCRIPT.md)"
+      : "Mode B — Draft naskah boleh dipoles dan di-upgrade penuh ke standar v3.0 (Shot-by-Shot 18+ shot, Dual Style stylized3d + Kartun 2D Modern cartoon.ts 13 pose sit/drive/sleep + helm atau toon2d klasik, kombo fx* termasuk fxZzz & KICKS, mendukung 1 Narator maupun Cerita & Dialog multi-speaker `[NARATOR]:` / `[TOKOH]:`, dan Kontrak Produksi) ke SCRIPT.md & VO_SHEET.md";
     return [
-      `Gunakan skill bedah-naskah (v2.1) dari plugin 3d-stickman-naskah.`,
+      `Gunakan skill bedah-naskah (v3.0) dari plugin 3d-stickman-naskah.`,
       `- Mode: ${modeLabel}`,
       `- Format target: ${f.format}`,
       f.folderBase ? `- Folder proyek: ${f.folderBase}` : "",
@@ -430,7 +430,7 @@ function buildGeneratedPrompt(): string {
       `- Bahasa VO & Dialog: ${f.language}`,
       `- Gaya & nuansa: ${f.tone}`,
       `- Format Dialog Wajib: tulis metadata \`- **Jenis Naskah:** \`Cerita & Dialog\`\`, sertakan Tabel Pengisi Suara (Pembicara + Peran + Suara Gemini TTS berbeda seperti Charon, Puck, Kore, Fenrir, Aoede), dan tulis setiap baris lisan dalam blockquote dengan tag pembicara \`> **[NARATOR]:** ...\` serta \`> **[NAMA_TOKOH]:** (emosi opsional) ...\` agar langsung bisa di-generate Multi-Speaker Gemini TTS beserta \`voice/dialogue_timeline.json\`.`,
-      `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth, reaction shot bolak-balik saat tokoh berdialog, desain karakter ANTI-MONOTON (rambut/topi \`Outfit.hat\`, pakaian \`Outfit.style\`, aksesoris wajah/tangan berbeda + kerumunan \`diverseFolk\`), kombo 5+ efek \`fx*\`, 4+ \`KICKS\`, \`FLASH_AT\`, \`HENING 1.2s\`, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
+      `- Standar Visual v3.0: cantumkan Gaya Visual (\`stylized3d\` default v3.0 dengan Kartun 2D Modern \`cartoonPerson()\` — 11 \`hairStyle\` termasuk \`helmet\`, 13 \`pose\` termasuk \`sprint\` 2-Bone IK, \`sit\`, \`drive\`, \`sleep\` + \`barefoot\`, lip-sync \`visemeAt()\` — atau \`toon2d\` klasik), kombinasi set outdoor megah + 3-lapis depth, reaction shot bolak-balik saat tokoh berdialog, kombo 5+ efek \`fx*\` (termasuk \`fxZzz\`), 4+ \`KICKS\`, \`FLASH_AT\`, \`HENING 1.2s\`, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
       isHistoricalDrama
         ? `- Karena bergenre Kisah Nyata Berdialog, verifikasi fakta historisnya lewat riset web dan cantumkan di Tabel Fakta.`
         : `- Cerita fiksi/orisinal: tidak perlu memaksakan Tabel Fakta sejarah, fokus pada alur cerita, dialog tajam/natural, dan aksi visual heboh.`,
@@ -441,13 +441,13 @@ function buildGeneratedPrompt(): string {
 
   const topicText = f.topic.trim() || "Kegagalan Jembatan Tacoma Narrows 1940";
   return [
-    `Gunakan skill generate-naskah (v2.0 Cinematic Spectacle — Dokumenter 1 Narator) dari plugin 3d-stickman-naskah.`,
+    `Gunakan skill generate-naskah (v3.0 Dual Style — Dokumenter 1 Narator) dari plugin 3d-stickman-naskah.`,
     `Buatkan naskah 3D Stickman lengkap (SCRIPT.md Shot-by-Shot Director's Blueprint + VO_SHEET.md) untuk topik: "${topicText}".`,
     `- Format: ${f.format}`,
     `- Target durasi: ${Math.round(f.targetSec)} detik (~${est.wordsIdeal} kata, minimal ${est.estShots} shot bernomor, ${est.chapters > 1 ? `${est.chapters} babak untuk bab1..bab${est.chapters}.ts` : "1 babak penuh 8 beat"})`,
     `- Bahasa VO: ${f.language}`,
     `- Gaya & nuansa: ${f.tone}`,
-    `- Standar Visual v2.0: wajib kombinasi set outdoor megah + 3-lapis depth (FOREGROUND + Hero kinetik pose(state) + kerumunan/horizon), desain karakter ANTI-MONOTON (rambut/topi \`Outfit.hat\`, pakaian \`Outfit.style\`, aksesoris wajah/tangan berbeda di tiap tokoh & kerumunan \`diverseFolk\`), kombo 5+ efek \`fx*\` & 4+ \`KICKS\`, serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
+    `- Standar Visual v3.0: cantumkan Gaya Visual (\`stylized3d\` default v3.0 dengan Kartun 2D Modern \`cartoon.ts\` 11 rambut/helm & 13 pose termasuk \`sprint\`/\`sit\`/\`drive\`/\`sleep\`, atau \`toon2d\` klasik), kombinasi set outdoor megah + 3-lapis depth (FOREGROUND + Hero kinetik + terrain/air Fresnel/foliage/kerumunan \`diverseFolk\`), kombo 5+ efek \`fx*\` & 4+ \`KICKS\`, 5 preset cahaya (\`day\`/\`golden\`/\`overcast\`/\`night\`/\`space\`), serta bagian "## 5. Kontrak Produksi untuk 3d-stickman".`,
     `- ${targetDirNote}`,
     `Pastikan semua fakta & lelucon Beat 5 diverifikasi lewat riset web, validasi dengan analyze_script.ts hingga PASS + Skor Visual ≥ 75/100, lalu panggil tool open_studio dengan projectDir proyek tersebut.`,
   ].join("\n");
@@ -851,10 +851,10 @@ function renderQaDashboardHtml(qa: AnalysisResult | null): string {
     ? `\nCATATAN PENTING: File voice/voice.wav sudah ada di proyek ini. Pertahankan teks VO kata per kata (Mode A / jangan ubah isi VO kecuali diminta), dan fokuskan upgrade pada arahan visual Shot-by-Shot, skala outdoor 3D, desain karakter anti-monoton, kombo fx*, KICKS, serta Kontrak Produksi 3d-stickman.`
     : "";
 
-  const fixPrompt = `Perbaiki masalah QA dan tingkatkan intensitas visual & variasi karakter (v2.0 Cinematic Spectacle) pada SCRIPT.md di folder "${state.activeProject?.dir ?? ""}" sesuai aturan 3d-stickman-naskah:\n${[
+  const fixPrompt = `Perbaiki masalah QA dan tingkatkan intensitas visual & variasi karakter (v3.0 Dual Style) pada SCRIPT.md di folder "${state.activeProject?.dir ?? ""}" sesuai aturan 3d-stickman-naskah:\n${[
     ...qa.errors.map((e) => `- ERROR: ${e}`),
     ...qa.warnings.map((w) => `- WARNING: ${w}`),
-  ].join("\n")}\nPastikan SCRIPT.md berbentuk storyboard Shot-by-Shot (≥ ${qa.spectacle?.recommendedMinShots ?? 18} shot), punya panggung outdoor megah, desain karakter ANTI-MONOTON ([ext: hatOn/outfit/face/prop] berbeda tiap tokoh + kerumunan beragam), kombo efek fx* kustom, KICKS beruntun, dan "## 5. Kontrak Produksi untuk 3d-stickman".${voiceLockNote}\nValidasi ulang dengan analyze_script.ts hingga Skor Visual ≥ 80/100 lalu panggil open_studio.`;
+  ].join("\n")}\nPastikan SCRIPT.md berbentuk storyboard Shot-by-Shot (≥ ${qa.spectacle?.recommendedMinShots ?? 18} shot), punya panggung outdoor megah, desain karakter ANTI-MONOTON (cartoonPerson/hairStyle/topStyle/pose sit/drive/sleep/sprint atau core.ts HatKind/Outfit.style + kerumunan diverseFolk), kombo efek fx* (37 fx* termasuk fxZzz), KICKS beruntun, dan "## 5. Kontrak Produksi untuk 3d-stickman".${voiceLockNote}\nValidasi ulang dengan analyze_script.ts hingga Skor Visual ≥ 80/100 lalu panggil open_studio.`;
 
   const sp = qa.spectacle;
   const spBadge = sp ? (sp.grade === "SINEMATIK" ? "ok" : sp.grade === "CUKUP" ? "warn" : "err") : "info";

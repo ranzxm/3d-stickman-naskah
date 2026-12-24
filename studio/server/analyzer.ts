@@ -475,21 +475,21 @@ function evaluateSpectacle(content: string, durIdeal: number): SpectacleMetrics 
     ["Foreground Parallax", /\b(FOREGROUND|foreground|latar\s+depan)\b/i],
     ["Camera Roll", /\broll\b/i],
     ["Flash-Forward", /\bflash[\s-]?forward\b/i],
-    ["InstancedMesh/Massal", /\b(InstancedMesh|serentak|massal|armada)\b/i],
+    ["InstancedMesh/Sets v3.0", /\b(InstancedMesh|serentak|massal|armada|buildTerrainMesh|createStylizedWater|FoliageBuilder|WeatherSystem|CutawayRoom|RiggedCharacter|stylized3d)\b/i],
   ];
   const cinematicCues = cinematicChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
   const charChecks: Array<[string, RegExp]> = [
-    ["Rambut/Topi v2.1", /\b(hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hair_afro|hair_pigtails|hair_sidepart|hair_long|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|headband|fedora|mortarboard|turban|peci|blangkon|caping|cowboy|pirate_hat|wizard_hat|party_hat|hatOn)\b/i],
-    ["Pakaian Beragam", /\b(lab_coat|suit_tie|bowtie|vest|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya|tshirt_star|kimono|armor|tracksuit|doctor_scrubs|police_uniform|chef_double)\b/i],
-    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|beard|goatee|eyebrows_bushy|bushyBrows|bandaid|blush|freckles|scar|eyepatch|face_mask|faceMask|earrings|kacamata)\b/i],
-    ["Properti Tangan v2.1", /\b(clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|flag|trophy|walkie_talkie|folder_red|remote|camera|torch|money|phone|mic|umbrella|sword_prop|pan|book|gift|balloon|kite_spool|bowl)\b/i],
+    ["Rambut/Topi/Helm v3.0", /\b(space_buns|cap_backwards|spiky_side|wavy_curly|wavy_part|cap_front|helmet|ponytail|bob|neat|hair_spiky|hair_curly|hair_bun|hair_ponytail|hair_bob|hair_bald_tuft|hair_pompadour|hair_messy|hair_afro|hair_pigtails|hair_sidepart|hair_long|hijab|hardhat|pilot_goggles|astronaut_helmet|chef_hat|beret|headphones|headband|fedora|mortarboard|turban|peci|blangkon|caping|cowboy|pirate_hat|wizard_hat|party_hat|hatOn)\b/i],
+    ["Pakaian Beragam v3.0", /\b(open_jacket|striped_tee|sweater|gamis|plaid|shorts_denim|shorts_sport|skirt|lab_coat|suit_tie|bowtie|vest|overalls|apron|uniform_medals|hoodie|striped_shirt|suspenders|cape|sarung_batik|kebaya|tshirt_star|kimono|armor|tracksuit|doctor_scrubs|police_uniform|chef_double)\b/i],
+    ["Kacamata/Aksesoris Wajah", /\b(glasses_round|glasses_square|sunglasses|monocle|beard|goatee|eyebrows_bushy|bushyBrows|bandaid|blush|freckles|scar|eyepatch|face_mask|faceMask|earrings|brooch|lashes|barefoot|kacamata)\b/i],
+    ["Pose/Properti v3.0", /\b(sprint|jump_joy|walk_wave|shock_talk|cross_grumpy|sit|drive|sleep|snore|clipboard|blueprint|megaphone|wrench|magnifying_glass|briefcase|gavel|coffee_mug|telescope|flag|trophy|walkie_talkie|folder_red|remote|camera|torch|money|phone|mic|umbrella|sword_prop|pan|book|gift|balloon|kite_spool|bowl|basket|spatula)\b/i],
     ["Variasi Scale/SKINS", /\b(scale|0\.\d{2}|1\.0[5-9]|1\.1\d|SKINS|diverseFolk)\b/i],
-    ["API v2.1 / Kontrak Karakter", /\b(diverseFolk|faceAcc|HatKind|OutfitStyle|talkAt|dialogue_timeline)\b|\[ext:\s*(hatOn|outfit|face|prop)|style:\s*`?[a-z_]+/i],
+    ["API v3.0 / Kontrak Karakter", /\b(cartoonPerson|stylized3d|toon2d|visemeAt|diverseFolk|faceAcc|HatKind|OutfitStyle|CartoonOutfit|talkAt|dialogue_timeline|drawAnimal|RiggedCharacter)\b|\[ext:\s*(hatOn|outfit|face|prop)|(?:style|topStyle|hairStyle|pose):\s*`?[a-z_]+/i],
   ];
   const characterVarietyCues = charChecks.filter(([, re]) => re.test(content)).map(([label]) => label);
 
-  const hasOutdoorScale = /\b(outdoor|aerial|crane|horizon|pelabuhan|lautan|skyline|lapangan\s+terbuka|halaman\s+terbuka)\b/i.test(content);
+  const hasOutdoorScale = /\b(outdoor|aerial|crane|horizon|pelabuhan|lautan|sungai|danau|bukit|terrain|skyline|lapangan\s+terbuka|halaman\s+terbuka|stylized3d)\b/i.test(content);
   const hasCrowd = /\b(kerumunan\s+\d+|crowd|\d{2,}\+\s*(orang|penonton|pengunjung|pekerja|warga)|ribuan)\b/i.test(content);
   const hasProductionContract = /^#{1,3}\s+.*kontrak\s+produksi/im.test(content);
 
@@ -713,7 +713,7 @@ export function analyzeMarkdown(
     }
     if (spectacle.characterVarietyCues.length < 3) {
       warnings.push(
-        `Desain karakter belum beragam (terdeteksi ${spectacle.characterVarietyCues.length}/6 indikator). Gunakan fitur built-in toon.ts v2.0: variasi rambut/topi (HatKind), gaya pakaian (Outfit.style), kacamata/jenggot, properti tangan, dan diverseFolk() agar tokoh tidak monoton.`
+        `Desain karakter belum beragam (terdeteksi ${spectacle.characterVarietyCues.length}/6 indikator). Gunakan fitur built-in 3d-stickman v3.0: cartoonPerson() (hairStyle/topStyle/bottomStyle/pose sit/drive/sleep/sprint) atau toon/core.ts (HatKind, Outfit.style, prop, diverseFolk) agar tokoh tidak monoton.`
       );
     }
     if (!spectacle.hasProductionContract) {
@@ -829,6 +829,7 @@ export function buildStarterScript(opts: {
     return `# Naskah 3D Stickman: ${opts.title}
 
 - **Slug Proyek:** \`${opts.slug}\`
+- **Gaya Visual:** \`stylized3d\`
 - **Jenis Naskah:** \`Cerita & Dialog\`
 - **Genre:** \`${genre}\`
 - **Format:** \`${opts.format}\`
@@ -854,11 +855,11 @@ export function buildStarterScript(opts: {
 1. **Set A (\`lapangan_utama\` — Outdoor Skala Megah, \`day\`):** Langit biru + awan + horizon kampung/kota + \`FOREGROUND\` pagar/meja dekat lensa + area kerumunan 40+ warga (\`diverseFolk\`).
 2. **Set B (\`lokasi_konflik\` — Arena Eskalasi & Klimaks, \`day\`/\`golden\`):** Properti hero kinetik besar dengan bukaan ke langit luas.
 
-### B. Daftar Tokoh (\`toon.ts\` v2.0)
-| Tokoh | Build & Scale | Rambut / Topi (\`Outfit.hat\`) | Pakaian (\`Outfit.style\`) | Aksesoris & Prop |
+### B. Daftar Tokoh (\`cartoon.ts\` v3.0 Default / \`core.ts\` Klasik)
+| Tokoh | Build & Scale | Rambut / Topi (\`hairStyle\`) | Pakaian (\`topStyle\` / \`bottomStyle\`) | Pose & Aksesoris |
 | :--- | :--- | :--- | :--- | :--- |
-| \`${char1}\` | \`adult\` · \`1.02\` | \`hair_spiky\` cokelat tua | \`style: hoodie\` oranye \`#f08a2c\` | \`bandaid\`, pegang \`remote\` |
-| \`${char2}\` | \`adult\` · \`0.95\` | \`hair_ponytail\` hitam | \`style: lab_coat\` putih \`#ece6da\` | \`glasses_round\`, pegang \`clipboard\` |
+| \`${char1}\` | \`adult\` · \`1.02\` | \`spiky_side\` / \`helmet\` cokelat tua | \`open_jacket\` oranye \`#ee823c\` + \`pants\` | \`sprint\` / \`drive\` / \`talk\`, pegang \`remote\` |
+| \`${char2}\` | \`adult\` · \`0.95\` | \`space_buns\` / \`hijab\` | \`sweater\` / \`gamis\` + \`skirt\` / \`shorts_denim\` | \`sit\` / \`think\` / \`sleep\`, \`glasses_round\` |
 | \`Kerumunan (40+ orang)\` | \`diverseFolk(v, "modern")\` | Acak beragam | 10 warna kontras + \`SKINS\` | Bereaksi \`cheer\`/\`shock\` |
 
 ---
@@ -905,10 +906,11 @@ export function buildStarterScript(opts: {
 
 ---
 
-## 5. Kontrak Produksi untuk \`3d-stickman\`
-- **Multi-Speaker & Lip-Sync:** Gunakan \`voice/voice.wav\` + \`voice/dialogue_timeline.json\` untuk mengarahkan cut kamera & animasi mulut/gestur tokoh yang sedang berbicara.
-- **Karakter Anti-Monoton:** Terapkan \`Outfit.hat\`, \`Outfit.style\`, aksesoris wajah, \`prop\`, dan \`diverseFolk()\` dari \`toon.ts\` v2.0.
-- **Efek & Kamera:** Pakai kombo \`fxSmoke\`, \`fxSpeedLines\`, \`fxSweat\`, \`fxExplosion\`, \`fxDebris\`, \`fxHatFly\`, \`fxConfetti\`, \`FLASH_AT\`, \`XFADE\`, \`KICKS\`, dan \`HENING 1.2s\`.
+## 5. Kontrak Produksi untuk \`3d-stickman\` v3.0
+- **Dual Visual Style & Dunia 3D:** Gunakan \`STYLE = "stylized3d"\` (default v3.0: \`buildTerrainMesh\`, \`createStylizedWater\`, \`FoliageBuilder\`, \`WeatherSystem\`) atau \`"toon2d"\` klasik sesuai kebutuhan cerita.
+- **Multi-Speaker & Lip-Sync Viseme:** Gunakan \`voice/voice.wav\` + \`voice/dialogue_timeline.json\` dengan \`visemeAt()\` / \`talkAt()\` / \`talkTiltAt()\` untuk mengarahkan cut kamera & animasi mulut tokoh yang berbicara.
+- **Karakter Anti-Monoton:** Terapkan \`cartoonPerson()\` (\`cartoon.ts\` v3.0: 11 \`hairStyle\` termasuk \`helmet\`, 7 \`topStyle\`, 4 \`bottomStyle\`, 13 \`pose\` termasuk \`sprint\` 2-Bone IK, \`sit\`, \`drive\`, \`sleep\` + \`barefoot\`) dan/atau \`diverseFolk()\` dari \`core.ts\`.
+- **Efek & Kamera:** Pakai kombo \`fxSmoke\`, \`fxSpeedLines\`, \`fxSweat\`, \`fxExplosion\`, \`fxDebris\`, \`fxHatFly\`, \`fxConfetti\`, \`fxZzz\`, \`FLASH_AT\`, \`XFADE\`, \`KICKS\`, dan \`HENING 1.2s\`.
 `;
   }
 
@@ -916,6 +918,7 @@ export function buildStarterScript(opts: {
   return `# Naskah 3D Stickman: ${opts.title}
 
 - **Slug Proyek:** \`${opts.slug}\`
+- **Gaya Visual:** \`stylized3d\`
 - **Jenis Naskah:** \`Dokumenter (1 Narator)\`
 - **Format:** \`${opts.format}\`
 - **Target Durasi:** \`${Math.round(opts.targetSec)} detik\`

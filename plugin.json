@@ -1,10 +1,10 @@
 {
   "name": "3d-stickman-naskah",
   "displayName": "3D Stickman Naskah",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "author": "ranzxm",
   "repository": "https://github.com/ranzxm/3d-stickman-naskah",
-  "description": "Studio GUI interaktif + pembuat naskah sinematik v2.1 (Mode Dokumenter 1 Narator & Mode Cerita + Dialog Multi-Speaker, Shot-by-Shot Spectacle, Karakter Anti-Monoton, 18 Niche + 8 Genre Cerita, QA Visual, Gemini Native TTS Multi-Suara & Ekspor 1-Klik Google AI Studio) untuk skill 3d-stickman — mendukung Antigravity, OpenCode, dan Codex.",
+  "description": "Studio GUI interaktif + pembuat naskah sinematik v3.0 (sinkron 1:1 dengan 3d-stickman v3.0 Dual Style stylized3d + Kartun 2D Modern cartoon.ts 13 pose termasuk sit/drive/sleep + helm + fxZzz & toon2d klasik + Hybrid .glb; Mode Dokumenter & Cerita+Dialog Multi-Speaker, 18 Niche + 8 Genre, QA Visual, Gemini Native TTS Multi-Suara & Ekspor 1-Klik Google AI Studio) — mendukung Antigravity, OpenCode, dan Codex.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Buka GUI 3D Stickman Studio untuk merancang naskah & generate VO Gemini TTS",

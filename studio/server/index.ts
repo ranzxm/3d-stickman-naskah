@@ -28,7 +28,7 @@ const store = createStudioStore(resolveDefaultDataDir(STUDIO_ROOT), STUDIO_ROOT)
 
 const server = new McpServer({
   name: "3d-stickman-naskah-studio",
-  version: "2.1.0",
+  version: "3.0.0",
 });
 
 // 1. Register the self-contained MCP App HTML resource

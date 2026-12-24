@@ -1,8 +1,22 @@
-# Katalog Mesin `3d-stickman` v2.0 — Panduan Visual Heboh & Karakter Anti-Monoton
+# Katalog Mesin `3d-stickman` v3.0 — Dual Visual Style, Kartun 2D Modern & Stickman Klasik
 
-Gunakan referensi ini agar `SCRIPT.md` memaksimalkan seluruh daya sinematik mesin `templates/film/`
-dan `templates/audio/` milik skill `3d-stickman` — **bukan** cuma adegan indoor sepi dengan
-stickman seragam!
+Gunakan referensi ini agar `SCRIPT.md` memaksimalkan seluruh daya sinematik mesin **`templates/engine/`**
+dan **`templates/audio/`** milik skill **`3d-stickman` v3.0** — baik **Dual Style `stylized3d` (Default v3.0: Dunia 3D Stylized PBR tanpa Blender + Karakter Kartun 2D Vektor Modern `cartoon.ts`)** maupun **`toon2d` (Klasik Vasa / Stickman Kepala Kacang)** serta **aset/rig `.glb`**!
+
+---
+
+## 0. Dual Visual Style & Sistem Kartun 2D Modern (`cartoon.ts` — Default v3.0!)
+
+- **`STYLE = "stylized3d"` (Default v3.0):** Dunia 3D Stylized PBR ala Blender EEVEE (`buildTerrainMesh` 5 bioma + `snapToTerrain`, air *Anisotropic Fresnel* `createStylizedWater`, pohon *leaf-cluster* + bayangan bercak daun `FoliageBuilder`, `buildBananaPlant`, `buildGrassTufts`, cuaca deterministik `WeatherSystem` `rain`/`snow`/`leaves`/`fireflies`, `CutawayRoom`, lampu `PointLight`/`SpotLight` fisik + HDR Bloom + ACES Filmic), dipasangkan dengan karakter **`cartoonPerson()` (`engine/toon/cartoon.ts`)** dan/atau aset `.glb` (`loadGLBKit` + `RiggedCharacter`).
+- **`STYLE = "toon2d"` (Klasik Kapal Vasa):** Dunia bergaris tinta `InkPass`, `TWO_TONE` + 8 lampu lokal toon, dan kartu stickman kepala kacang `person()` (`engine/toon/core.ts`).
+
+### Karakter Kartun 2D Vektor Modern (`cartoon.ts` · `CartoonOutfit` & `CartoonOpts`)
+Menggunakan **2-Pass Union Silhouette** (bahu/lengan & pinggul/celana menyatu 100% tanpa garis potongan), **2-Bone IK (`ik2D`)**, tangan 5 jari (`open`/`fist`/`relaxed`/`chin`), sneakers / kaus kaki tidur (`barefoot: true`), dan bayangan siluet nyata:
+- **11 Gaya Rambut / Topi / Helm (`hairStyle`):** `space_buns`, `cap_backwards`, `spiky_side`, `wavy_curly`, `wavy_part`, `cap_front`, `hijab` (+ `brooch`), `ponytail`, `bob`, `neat`, **`helmet`** (helm skuter/motor dengan garis balap & visor kaca transparan *flip-up*).
+- **7 Atasan (`topStyle`):** `tee`, `open_jacket`, `striped_tee`, `sweater`, `hoodie`, `gamis`, `plaid` (`sleeves: "short" | "long"`).
+- **4 Bawahan (`bottomStyle`):** `shorts_denim`, `shorts_sport`, `pants`, `skirt` (ikut menekuk/menjuntai natural saat berlari, duduk, maupun berkendara!).
+- **13 Pose Deterministik (`pose`):** `idle`, `walk`, `walk_wave`, **`sprint`** (siklus lari 2-Bone IK langkah & ayunan tangan bergantian 180° + *flight bounce*), **`jump_joy`** (antisipasi jongkok → lompat), `shock_talk`, `think`, `cross_grumpy`, `talk`, `wave`, **`sit`** (duduk di bangku/kursi), **`drive`** (berkendara skuter/motor/mobil 3D), **`sleep`** (otomatis rebah horizontal 1:1 di `cartoonPerson()` — cocok untuk kasur berselimut 3D maupun sofa/bangku!).
+- **Ekspresi Modern & Lip-Sync (`expr` + `visemeAt`):** `smile`, `happy_open`, `joy`, `grin`, `determined`, `shock`, `curious`, `pout`, `angry`, `neutral`, **`sleep`** (mata terpejam tenang `◡ ◡`), **`snore`** (mulut ngorok `o` berdenyut), ditambah `visemeAt(t, speaker, timeline)` + `talkTiltAt()` + `barefoot: true`.
 
 ---
 
@@ -22,7 +36,8 @@ stickman seragam!
 | **`day`** | Langit biru cerah (`#3373cc` → `#b8d0ec`), matahari hangat (`az 128`, `el 42`), bayangan biru-ungu, awan 3D, kabut atmosfer. | Hook megah, outdoor/kota/laut, eskalasi siang hari, analogi mainan, ending cerah. |
 | **`golden`** | Matahari rendah (`el 7–16`), cahaya oranye emas, bayangan violet, piringan matahari + bloom emissive, rim emas di tokoh. | Sidang/akibat, ketegangan sore, misi rahasia, refleksi sejarah, variasi antar-babak. |
 | **`overcast`** | Langit abu-biru mendung (`#657792` → `#c4cddb`), cahaya difus lembut (`term: 0.36`), bayangan lembut, air biru-slate. | Badai, ketegangan pra-bencana, adegan industri/cuaca suram, kontras sebelum klimaks. |
-| **`night`** | Langit biru dongker dalam (`#0b142d` → `#273a66`), cahaya bulan dingin (`az 136`, `el 34`), piringan bulan + halo, bloom emissive menonjol. | Misi malam, eksperimen rahasia, peluncuran/antariksa, pencurian, panggung sorot dramatis. |
+| **`night`** | Langit biru dongker dalam (`#0b142d` → `#273a66`), cahaya bulan dingin (`az 136`, `el 34`), piringan bulan + halo, lampu jalan/taman `PointLight` + bloom emissive menonjol. | Misi malam, eksperimen rahasia, peluncuran/antariksa, pencurian, panggung sorot dramatis. |
+| **`space`** | Langit antariksa pekat berbintang (`stars: 1`), pencahayaan orbital kontras tinggi + bloom emissive terang. | Roket, satelit, planet, sci-fi luar angkasa, misi orbit. |
 
 ### Aturan Staging 3-Lapis (Wajib untuk Visual "Wah"!)
 Jangan biarkan shot terlihat seperti ruangan kotak kosong! Di tiap shot penting, susun **3 kedalaman**:
@@ -124,22 +139,22 @@ gunakan helper built-in **`diverseFolk(v, era)`** (`era`: `"modern" | "historic"
 
 ---
 
-## 5. 34 Efek 2D Built-In High-Impact (`toon.ts` v2.0)
+## 5. 37 Efek 2D Built-In High-Impact (`engine/toon/core.ts` v3.0)
 
-Semua fungsi `fx*` di bawah ini sudah **built-in di `toon.ts` v2.0** (tinggal import langsung di `cast.ts` — wajib padukan 4–8 efek per film!):
+Semua fungsi `fx*` di bawah ini sudah **built-in di `engine/toon`** (tinggal import langsung di `cast.ts` — wajib padukan 4–8 efek per film!):
 - **Klasik:** `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxNote`, `fxCloud`, `fxSign`, `fxPlank`, `fxDrum`.
-- **Benturan & Ledakan (Built-In v2.0):** `fxExplosion` (awan api oranye-kuning + cincin asap), `fxShockwave`
+- **Benturan & Ledakan:** `fxExplosion` (awan api oranye-kuning + cincin asap), `fxShockwave`
   (gelombang kejut melebar cepat), `fxDebris` (serpihan kayu/logam/bata melayang berputar),
   `fxFire` (lidah api kartun berkedip), `fxSmoke` (gumpalan asap tebal membesar & memudar),
   `fxGlassShatter` (pecahan kaca berkilau).
-- **Kecepatan & Fisika (Built-In v2.0):** `fxSpeedLines` (garis kecepatan komik/anime di tepi aksi!), `fxWind`
+- **Kecepatan & Fisika:** `fxSpeedLines` (garis kecepatan komik/anime di tepi aksi!), `fxWind`
   (garis angin melengkung menyapu layar), `fxTrail` (jejak roket/peluru/pesawat), `fxPour`
   (semprotan air deras), `fxBubbles` (gelembung air naik), `fxLightning` (kilat/percikan listrik).
-- **Komedi & Slapstick (Built-In v2.0):** `fxHatFly` (topi/helm terpental ke udara!), `fxPaperFly` (kertas/map
+- **Komedi, Slapstick & Kehidupan Sehari-hari:** `fxHatFly` (topi/helm terpental ke udara!), `fxPaperFly` (kertas/map
   berhamburan ke langit!), `fxFeathers` (bulu beterbangan!), `fxMoneyRain` (uang/koin jatuh
   bertaburan!), `fxSweat` (tetesan keringat dingin komik di dekat kepala!), `fxConfetti`
   (konfeti perayaan), `fxRadarWave` (gelombang radar/sinyal memancar), `fxExclaim` (`"!"` / `"?"` / `"!?"`,
-  plus alias `fxExclamation` & `fxQuestionMark`), **`fxAnger`** (urat marah komik berkedip), **`fxHearts`** (hati melayang naik).
+  plus alias `fxExclamation` & `fxQuestionMark`), `fxAnger` (urat marah komik berkedip), `fxHearts` (hati melayang naik), **`fxZzz`** (v3.0 · tiga huruf `Z` komik melayang lembut untuk adegan tidur `pose: "sleep"`!).
 
 ---
 
@@ -154,11 +169,12 @@ Semua fungsi `fx*` di bawah ini sudah **built-in di `toon.ts` v2.0** (tinggal im
 
 ---
 
-## 7. Musik & Multi-Layer SFX (`instruments.py` & `sfx_gen.py`)
+## 7. Musik 5 Genre, 25 Instrumen & Multi-Layer SFX (`mixer.py`, `instruments.py` & `sfx_gen.py` v3.0)
 
-- **Instrumen:** `brass` (`tuba`, `horn`, `stab`, `soft`, + `fall` melorot), `glock`, `vibes`,
+- **5 Preset Genre (`mixer.py` v3.0):** `nusantara`, `komedi_dialog`, `sains_tech`, `tegang_misteri`, `dokumenter_sejarah` (vectorized 4× oversampled true-peak limiter −1,2 dBTP, auto-baca `shots.json` & `dialogue_timeline.json`).
+- **Instrumen (25):** `brass` (`tuba`, `horn`, `stab`, `soft`, + `fall` melorot), `glock`, `vibes`,
   `musicbox`, `triangle`, `fife`, `whistle`, `pluck` (pizzicato), `pad` (`trem`), `snare`,
-  `snare_roll`, `cymbal`, `timpani`, `brush`.
+  `snare_roll`, `cymbal`, `timpani`, `brush`, + **v3.0 baru:** `gamelan`, `kendang`, `suling`, `piano`, `kick`, `synth_lead`, `marimba`, dll.
 - **SFX:** `creak`, `clink`, `rattle`, `deck_flex`, `chain_groan`, `bolt_strain`, `bolt_snap`,
   `chain_whip`, `timber_tear`, `wood_crack`, `hammer_hit`, `swing_squeak`, `push_thump`, `thock`,
   `cannon`, `boot`, `column_stomp`, `stroll_step`, `whoosh`, `water_bed`, `splash_big`, `bubbles`,

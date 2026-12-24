@@ -57,11 +57,30 @@ export const NICHE_OPTIONS = [
 
 export const ENGINE_CATALOG: CatalogGroup[] = [
   {
-    id: "expr",
-    title: "24 Ekspresi Wajah + Lip-Sync Built-In (toon.ts v2.1)",
-    subtitle: "Klik kartu untuk menyalin token `Expr` / `talk` ke clipboard.",
+    id: "cartoon_v3",
+    title: "Kartun 2D Modern v3.0 & Dual Visual Style (cartoon.ts · Default v3.0!)",
+    subtitle: "Default baru `3d-stickman` v3.0: Dunia 3D Stylized PBR (`stylized3d`) + karakter vektor 2D mulus (2-Pass Union, 2-Bone IK, tangan 5 jari).",
     items: [
-      { code: "talk: talkAt(t, spk, TL)", desc: "v2.1 · Animasi mulut lip-sync otomatis dari dialogue_timeline.json!" },
+      { code: "STYLE: stylized3d / toon2d", desc: "v3.0 · Dual Style: Dunia 3D Stylized PBR tanpa Blender (default) atau gaya tinta klasik Vasa" },
+      { code: "cartoonPerson(cam, who, ...)", desc: "v3.0 · Penempatan karakter kartun 2D vektor modern + bayangan siluet nyata & auto-rebah saat sleep" },
+      { code: "hairStyle: space_buns / ponytail / bob / hijab / neat", desc: "v3.0 · Gaya rambut cewek/kasual rapi + hijab berlapis dengan bros" },
+      { code: "hairStyle: spiky_side / wavy_curly / wavy_part", desc: "v3.0 · Rambut cowok jabrik samping, keriting bervolume, & belah gelombang" },
+      { code: "hairStyle: cap_front / cap_backwards / helmet", desc: "v3.0 · Topi baseball depan/belakang & helm motor/skuter bervisor transparan!" },
+      { code: "topStyle: tee / open_jacket / striped_tee / sweater / hoodie / gamis / plaid", desc: "v3.0 · 7 potongan atasan menyatu mulus di bahu tanpa garis potongan (2-Pass Union)" },
+      { code: "bottomStyle: shorts_denim / shorts_sport / pants / skirt", desc: "v3.0 · 4 bawahan hip-locked yang ikut menekuk natural saat lari, duduk, & berkendara" },
+      { code: "pose: idle / talk / wave / think / shock_talk / cross_grumpy", desc: "v3.0 · Pose berdiri, ngobrol, melambai, berpikir pegang dagu, kaget, & cemberut bersedekap" },
+      { code: "pose: walk / walk_wave / sprint / jump_joy", desc: "v3.0 · Siklus jalan, lari kencang 2-Bone IK (langkah & ayunan tangan bergantian), & lompat girang" },
+      { code: "pose: sit / drive / sleep", desc: "v3.0 · Duduk di bangku/kursi, berkendara skuter/mobil, & tidur rebah horizontal 1:1!" },
+      { code: "expr: happy_open / joy / pout / determined / curious / sleep / snore", desc: "v3.0 · Ekspresi kartun modern + mata terpejam tenang (sleep) & mulut ngorok (snore)" },
+      { code: "barefoot: true · visemeAt(t, spk, TL)", desc: "v3.0 · Kaus kaki empuk untuk tidur di kasur/sofa + lip-sync viseme fonem otomatis!" },
+    ],
+  },
+  {
+    id: "expr",
+    title: "24 Ekspresi Wajah Stickman Klasik + Lip-Sync Viseme (toon/core.ts v3.0)",
+    subtitle: "Klik kartu untuk menyalin token `Expr` / `visemeAt` ke clipboard.",
+    items: [
+      { code: "visemeAt(t, spk, TL) / talkAt()", desc: "v3.0 · Lip-sync fonem otomatis (`closed`/`narrow`/`wide`/`open`/`round`) + `talkTiltAt()`!" },
       { code: "neutral", desc: "Datar, deadpan, jeda canggung sebelum punchline" },
       { code: "stern", desc: "Tegas, ngotot, marah terkendali, memerintah" },
       { code: "angry", desc: "v2.1 · Marah tajam, mata melotot geram + seringai gigi" },
@@ -130,10 +149,13 @@ export const ENGINE_CATALOG: CatalogGroup[] = [
   },
   {
     id: "gestures",
-    title: "13 Gestur Tangan, Pose & Kerumunan Anti-Kloning (toon.ts v2.1)",
-    subtitle: "Padukan 13 `arms` gestur dialog/komedi + `build` + `scale` (0.72–1.14) + `SKINS` + `diverseFolk(v, era)`.",
+    title: "15 Gestur Tangan, Aksi, Hewan & Kerumunan Anti-Kloning (core.ts v3.0)",
+    subtitle: "Padukan 15 `arms` gestur + `bodyBack`/`bodyAction` + `animals.ts` + `diverseFolk(v, era)`.",
     items: [
-      { code: "diverseFolk(v, era)", desc: "v2.1 · Generator kerumunan anti-kloning (modern/historic/worker/scientist/nusantara)" },
+      { code: "diverseFolk(v, era)", desc: "v3.0 · Generator kerumunan anti-kloning (modern/historic/worker/scientist/nusantara)" },
+      { code: "arms: carry / cook · prop: basket / spatula", desc: "v3.0 · Gestur membawa keranjang & memasak dengan wajan/spatula" },
+      { code: "drawAnimal(cat / dog / horse / bird / fish / cow / robot)", desc: "v3.0 · 7 karakter hewan & robot 2D built-in di `engine/toon/animals.ts`!" },
+      { code: "bodyBack() / bodyAction()", desc: "v3.0 · Tampilan belakang & pose aksi khusus di `engine/toon/back.ts`" },
       { code: "arms: talk", desc: "v2.1 · Gestur tangan terbuka menjelaskan sambil berdialog!" },
       { code: "arms: cross / hips", desc: "v2.1 · Bersedekap skeptis & berkacak pinggang tegas/ngomel!" },
       { code: "arms: facepalm / think", desc: "v2.1 · Tepuk jidat frustrasi komedi & pegang dagu berpikir!" },
@@ -147,12 +169,14 @@ export const ENGINE_CATALOG: CatalogGroup[] = [
   },
   {
     id: "camera",
-    title: "Koreografi Kamera Sinematik & 4 Preset Cahaya (story.ts / lights.ts v2.0)",
-    subtitle: "Target kepadatan: 1 shot tiap 3–4,5 dtk + minimal 3–8 KICKS per 90 detik + 4 preset cahaya built-in!",
+    title: "Dunia 3D Modular, 5 Preset Cahaya & Koreografi Kamera (v3.0)",
+    subtitle: "Target kepadatan: 1 shot tiap 3–4,5 dtk + 3–8 KICKS + 5 preset cahaya + modul sets/ & .glb!",
     items: [
-      { code: "light: day / golden", desc: "Langit biru cerah vs senja emas ber-rim & piringan matahari" },
-      { code: "light: overcast", desc: "Built-In v2 · Langit mendung/badai difus untuk ketegangan & cuaca suram" },
-      { code: "light: night", desc: "Built-In v2 · Malam biru dongker berbulan + bloom emissive dramatis" },
+      { code: "light: day / golden / overcast / night / space", desc: "v3.0 · 5 preset cahaya (termasuk `space` berbintang + 8 lampu lokal / PointLight HDR Bloom)" },
+      { code: "buildTerrainMesh + createStylizedWater", desc: "v3.0 · Terrain heightmap 5 bioma (`snapToTerrain`) + air Anisotropic Fresnel berkilau!" },
+      { code: "FoliageBuilder + buildBananaPlant + buildGrassTufts", desc: "v3.0 · Pohon leaf-cluster berbayangan bercak daun asli, semak, pisang & rumput 3D" },
+      { code: "WeatherSystem (rain / snow / leaves / fireflies)", desc: "v3.0 · Sistem partikel cuaca 3D deterministik & `CutawayRoom` interior" },
+      { code: "loadGLBKit + RiggedCharacter (MeshoptDecoder)", desc: "v3.0 · Pipeline aset 3D `.glb` custom (`poseClip`, `poseHumanoid`, `mountFaceDecal`)" },
       { code: "Worm's-Eye Reveal", desc: "Kamera rendah mendongak ke objek hero raksasa (+ roll)" },
       { code: "Aerial Crane Sweep", desc: "zoom([60,30,60]) DOF 0 membuka skala kota/laut/arena" },
       { code: "Tracking Dolly", desc: "Kamera ikut meluncur cepat sejajar benda bergerak" },
@@ -166,9 +190,10 @@ export const ENGINE_CATALOG: CatalogGroup[] = [
   },
   {
     id: "fx",
-    title: "36 Efek 2D Built-In High-Impact (toon.ts v2.1)",
-    subtitle: "Semua langsung di-import dari `toon.ts`! Padukan 2–3 efek sekaligus (kombo!) di momen klimaks.",
+    title: "37 Efek 2D Built-In High-Impact (toon/core.ts v3.0)",
+    subtitle: "Semua langsung di-import dari `engine/toon`! Padukan 2–3 efek sekaligus (kombo!) di momen klimaks.",
     items: [
+      { code: "fxZzz", desc: "v3.0 · Tiga huruf Z komik melayang lembut untuk adegan tidur (`pose: sleep`)!" },
       { code: "fxAnger / fxHearts", desc: "v2.1 · Simbol urat marah komik berkedip & hati melayang naik!" },
       { code: "fxExplosion", desc: "Built-In v2 · Awan api oranye-kuning + cincin asap ledakan" },
       { code: "fxShockwave", desc: "Built-In v2 · Gelombang kejut melebar cepat" },
@@ -192,9 +217,11 @@ export const ENGINE_CATALOG: CatalogGroup[] = [
   },
   {
     id: "audio",
-    title: "Musik & Multi-Layer SFX (instruments.py & sfx_gen.py)",
+    title: "Musik 5 Genre, 25 Instrumen & Multi-Layer SFX (mixer.py v3.0)",
     subtitle: "Lapiskan 3 unsur di klimaks (benturan + perkusi + reaksi kerumunan), lalu HENING 1.2s di Beat 5!",
     items: [
+      { code: "genre: nusantara / komedi_dialog / sains_tech / tegang_misteri / dokumenter_sejarah", desc: "v3.0 · 5 preset genre musik + mixer.py vectorized 4× oversampled true-peak limiter!" },
+      { code: "gamelan / kendang / suling / piano / kick / synth_lead / marimba", desc: "v3.0 · 11 instrumen baru multi-niche selain orkestra klasik!" },
       { code: "HENING 1.2s", desc: "Matikan musik total sebelum/saat punchline Beat 5!" },
       { code: "brass (horn/tuba/stab)", desc: "Fanfare megah, stab tajam, atau tuba fall melorot" },
       { code: "pluck + timpani", desc: "Pizzicato bergoyang + timpani naik untuk Beat 3" },

@@ -8,7 +8,7 @@ description: >-
   Stickman — baik format 9:16 (default, 60–120 detik) maupun 16:9 (YouTube, 3–10 menit multi-babak).
 ---
 
-# Generate Naskah — 3D Stickman v2.1 (*Cinematic Spectacle · Dokumenter & Cerita Berdialog*)
+# Generate Naskah — 3D Stickman v3.0 (*Dual Style · Kartun 2D Modern & Stickman Klasik · Dokumenter & Dialog*)
 
 Skill ini mengubah topik menjadi paket praproduksi **padat aksi, heboh, dan berkarakter beragam**
 yang siap masuk ke Gemini TTS (Single & Multi-Speaker) / Google AI Studio dan skill **`3d-stickman`**.
@@ -66,22 +66,13 @@ sepi, atau terjebak di ruangan indoor statis!
 - **Properti Hero Kinetik & `InstancedMesh`:** Properti hero wajib punya **3–5 bagian bergerak**
   di `pose(state)` (terbuka, miring, berbelok, meledak, runtuh, terbakar, tenggelam), ditambah
   objek massal (`InstancedMesh`: puluhan bom/meriam/pekerja/kendaraan/puing) untuk momen "WAH".
-- **Desain Karakter Anti-Monoton (WAJIB — 100% Built-In `toon.ts` v2.0!):**
-  - Setiap tokoh utama harus punya **siluet kepala/rambut berbeda** (`Outfit.hat`: `hair_spiky`,
-    `hair_curly`, `hair_bun`, `hair_ponytail`, `hair_bald_tuft`, `hair_pompadour`, `hair_messy`,
-    `hijab`, `hardhat`, `pilot_goggles`, `astronaut_helmet`, `fedora`, `peci`, dll.), **potongan &
-    warna baju kontras berbeda** (`Outfit.style`: `lab_coat`, `suit_tie`, `bowtie`, `vest`,
-    `overalls`, `apron`, `uniform_medals`, `hoodie`, `striped_shirt`, `suspenders`, `cape`,
-    `sarung_batik`, `kebaya`), **aksesoris wajah/tangan** (`glasses_round`, `glasses_square`,
-    `sunglasses`, `monocle`, `beard`, `goatee`, `eyebrows_bushy`, `bandaid`, `blueprint`,
-    `megaphone`, `gavel`, `wrench`, `coffee_mug`, `camera`, `torch`, `money`, dll.), serta variasi
-    `build` & `scale` (`0.86–1.14`).
-  - Kerumunan wajib memakai helper built-in **`diverseFolk(v, era)`** (10 warna jaket jenuh,
-    beragam rambut/topi, 6 warna kulit `SKINS`, dan variasi tinggi — dilarang kloning!).
-- **Kombo Efek 2D Built-In (`toon.ts` v2.0):** Padukan **4–8 efek `fx*`** (`fxExplosion`,
+- **Desain Karakter Anti-Monoton (WAJIB — 100% Built-In `3d-stickman` v3.0!):**
+  - **Mode Default `stylized3d` (`cartoon.ts` / `cartoonPerson()`):** 11 gaya rambut/topi/helm (`space_buns`, `cap_backwards`, `spiky_side`, `wavy_curly`, `wavy_part`, `cap_front`, `hijab`, `ponytail`, `bob`, `neat`, `helmet`), 7 atasan (`tee`, `open_jacket`, `striped_tee`, `sweater`, `hoodie`, `gamis`, `plaid`), 4 bawahan (`shorts_denim`, `shorts_sport`, `pants`, `skirt`), **13 pose dinamis** (`idle`, `walk`, `walk_wave`, `sprint` 2-Bone IK, `jump_joy`, `shock_talk`, `think`, `cross_grumpy`, `talk`, `wave`, `sit`, `drive`, `sleep` auto-horizontal), ekspresi `sleep`/`snore`, `barefoot: true`, dan lip-sync `visemeAt()`.
+  - **Mode Klasik `toon2d` (`core.ts` / `person()`):** 40 `Outfit.hat`, 23 `Outfit.style`, 32 `prop`, 15 gestur, `animals.ts`, & kerumunan anti-kloning **`diverseFolk(v, era)`** (10 warna jaket jenuh, 6 warna kulit `SKINS`, variasi tinggi).
+- **Kombo Efek 2D Built-In (`engine/toon` v3.0 — 37 `fx*`):** Padukan **4–8 efek `fx*`** (`fxExplosion`,
   `fxShockwave`, `fxDebris`, `fxSpeedLines`, `fxPaperFly`, `fxHatFly`, `fxSweat`, `fxMoneyRain`,
-  `fxConfetti`, `fxFire`, `fxLightning`, `fxExclaim`, `fxSmoke`, `fxWind`, dll.) bersama **`KICKS`**,
-  **`roll ±0.04`**, serta 4 preset cahaya (`day`, `golden`, `overcast`, `night`).
+  `fxConfetti`, `fxFire`, `fxLightning`, `fxExclaim`, `fxSmoke`, `fxWind`, **`fxZzz`**, dll.) bersama **`KICKS`**,
+  **`roll ±0.04`**, serta **5 preset cahaya** (`day`, `golden`, `overcast`, `night`, `space`) & cuaca 3D (`WeatherSystem`).
 
 ## Langkah 3: Tulis `SCRIPT.md` (Shot-by-Shot) & `VO_SHEET.md`
 
@@ -125,7 +116,7 @@ bun "<folder-skill>/scripts/analyze_script.ts" "<path-ke-SCRIPT.md>"
 
 ## Langkah 5: Buka Studio GUI, minta persetujuan & siapkan VO
 
-- Panggil tool MCP `open_studio({ projectDir: "<folder-proyek>", tab: "editor", notice: "Naskah v2.0 siap & lolos Spectacle QA — lanjut ke tab VO & Gemini TTS atau Google AI Studio!" })` bila tersedia.
+- Panggil tool MCP `open_studio({ projectDir: "<folder-proyek>", tab: "editor", notice: "Naskah v3.0 siap & lolos Spectacle QA — lanjut ke tab VO & Gemini TTS atau Google AI Studio!" })` bila tersedia.
 - Laporkan ringkasan naskah, metrik durasi/frame, **Skor Visual & Karakter**, dan perintah `stt.py`.
 - Setelah pengguna setuju, bantu generate `voice/voice.wav` lewat **`generate_vo_gemini`** atau
   arahkan pengguna memakai tombol **Salin Teks Siap AI Studio** di tab **VO & Gemini TTS**.

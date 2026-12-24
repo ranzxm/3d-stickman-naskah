@@ -3,12 +3,12 @@ name: bedah-naskah
 description: >-
   Audit, poles, tingkatkan intensitas visual/karakter, atau tandai beat pada naskah draft maupun
   transkrip VO yang sudah dimiliki pengguna agar langsung kompatibel dengan alur produksi skill
-  3d-stickman v2.0. Gunakan skill ini saat pengguna melampirkan naskah atau transkrip VO yang
+  3d-stickman v3.0 (Dual Style stylized3d + Kartun 2D Modern cartoon.ts 13 pose sit/drive/sleep & toon2d klasik). Gunakan skill ini saat pengguna melampirkan naskah atau transkrip VO yang
   sudah jadi dan meminta review, upgrade agar lebih "wah/heboh", perbaikan karakter monoton,
   adaptasi 9:16 <-> 16:9, atau pemetaan shot-by-shot ke SCRIPT.md.
 ---
 
-# Bedah & Upgrade Naskah — 3D Stickman v2.0
+# Bedah & Upgrade Naskah — 3D Stickman v3.0
 
 Skill ini mengaudit dan meng-upgrade naskah draft atau transkrip VO existing agar memenuhi
 standar **Cinematic Spectacle & Character Diversity** milik `3d-stickman`.
@@ -29,7 +29,7 @@ Komunikasi dengan pengguna selalu memakai **Bahasa Indonesia**.
 
 - **Mode B — Draft Naskah (Boleh Dipoles / Ditulis Ulang):**
   - Mendukung baik **Mode Dokumenter (1 Narator, 8-Beat)** maupun **Mode Cerita & Dialog (Narator + Multi-Tokoh memakai tag `> **[NARATOR]:**` / `> **[TOKOH]:**` + Tabel Pengisi Suara)**.
-  - Upgrade keduanya: ketajaman teks VO/dialog + seluruh lapisan visual, kamera (*Two-Shot / Reaction Cut* bila berdialog), karakter, efek, dan audio ke standar v2.1.
+  - Upgrade keduanya: ketajaman teks VO/dialog + seluruh lapisan visual, kamera (*Two-Shot / Reaction Cut* bila berdialog), karakter, efek, dan audio ke standar v3.0.
 
 ## Langkah 2: Audit 12 Poin (Cerita + Spectacle + Karakter)
 
@@ -56,10 +56,8 @@ Audit 12 aspek berikut:
    ada *Worm's-Eye*, *Aerial Crane*, *Tracking Dolly*, *FOREGROUND*, dan *Grand Crane Pull-Out*.
 9. **Anti-Indoor Statis:** ada adegan outdoor luas (langit + awan + horizon/air/kota) dan
    kerumunan ramai bila cocok cerita.
-10. **Desain Karakter Anti-Monoton (`toon.ts` v2.0 Built-In):** setiap tokoh utama beda rambut/topi (`Outfit.hat`),
-    warna & potongan baju (`Outfit.style` + `cape`), aksesoris wajah/tangan (`glasses`/`beard`/`prop`),
-    dan kerumunan memakai `diverseFolk(v, era)`.
-11. **Kombo Efek 2D Built-In (`toon.ts` v2.0):** minimal 4–6 efek `fx*` unik dan relevan cerita + variasi cahaya `day`/`golden`/`overcast`/`night`.
+10. **Desain Karakter Anti-Monoton (`3d-stickman` v3.0 Built-In):** manfaatkan `cartoonPerson()` (`cartoon.ts`: 11 `hairStyle` termasuk `helmet`, 7 `topStyle`, 4 `bottomStyle`, 13 `pose` termasuk `sprint` 2-Bone IK, `sit`, `drive`, `sleep` + `barefoot`, `visemeAt()`) atau mode klasik `core.ts` (`Outfit.hat`, `Outfit.style`, `prop`, `diverseFolk(v, era)`).
+11. **Kombo Efek 2D Built-In (`engine/toon` v3.0 — 37 `fx*`):** minimal 4–6 efek `fx*` unik (termasuk `fxZzz` untuk adegan tidur) + variasi 5 preset cahaya (`day`/`golden`/`overcast`/`night`/`space`) & cuaca 3D (`WeatherSystem`).
 12. **Kontrak Produksi `3d-stickman`:** bagian `## 5` tertulis tegas agar agen render tidak
     menyederhanakan visual saat menulis kode.
 
